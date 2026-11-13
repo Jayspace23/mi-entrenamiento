@@ -1,0 +1,19 @@
+MI ENTRENAMIENTO: app personal
+==============================
+
+Esta carpeta es la app completa. Para usarla hay que publicarla en un
+alojamiento de páginas estáticas, en un repositorio distinto al de la
+app de nutrición. No abras index.html directamente desde el celular:
+así no se pueden guardar los datos ni instalar la app.
+
+Los pasos para publicarla están en el chat donde se entregó esta carpeta.
+
+Archivos:
+  index.html              la app
+  sw.js                   permite abrirla sin internet
+  manifest.webmanifest    permite instalarla en la pantalla de inicio
+  archivo.woff2           tipografía
+  icono-*.png, apple-touch-icon.png   íconos
+
+Tu rutina y tu historial NO están en esta carpeta: se guardan en el
+navegador de tu celular.
