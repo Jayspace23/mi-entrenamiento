@@ -5,329 +5,662 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi entrenamiento</title>
 <meta name="description" content="Registro personal de entrenamiento: rutina, series, descansos y progreso.">
-<meta name="theme-color" content="#EEF2EF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0D1411" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0B0D0E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Entreno">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-@font-face { font-family: "Archivo"; src: url("archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: swap; }
+@font-face { font-family: "Chakra Petch"; src: url("chakra-petch-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Chakra Petch"; src: url("chakra-petch-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Chakra Petch"; src: url("chakra-petch-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "DM Mono"; src: url("dm-mono-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "DM Mono"; src: url("dm-mono-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+
 :root {
-  --fondo: #EEF2EF;
-  --papel: #FFFFFF;
-  --tinta: #000000;
-  --tinta-2: #4A524E;
-  --regla: #000000;
-  --regla-fina: #C9D1CC;
-  --pista: #E3E8E4;
-  --prot: #2F4FD8;
-  --carb: #B97A00;
-  --grasa: #C4326B;
-  --bien: #0B7A4B;
-  --mal: #B3261E;
-  --fuente: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  color-scheme: light;
+  --fondo: #0B0D0E;
+  --papel: #15191C;
+  --papel-2: #1C2226;
+  --pista: #20272C;
+  --tinta: #FFFFFF;
+  --tinta-2: #93A0AA;
+  --regla: #3A464F;
+  --regla-fina: #283036;
+  --volt: #D4FF2A;
+  --volt-tinta: #0B0D0E;
+  --volt-suave: rgba(212, 255, 42, 0.11);
+  --carb: #FFB020;
+  --ambar: #FFB020;
+  --ambar-suave: rgba(255, 176, 32, 0.13);
+  --bien: #36E58C;
+  --bien-suave: rgba(54, 229, 140, 0.12);
+  --mal: #FF5252;
+  --mal-suave: rgba(255, 82, 82, 0.12);
+  --fuente: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --mono: "DM Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: dark;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --fondo: #0D1411;
-    --papel: #161F1B;
-    --tinta: #FFFFFF;
-    --tinta-2: #A9B4AE;
-    --regla: #FFFFFF;
-    --regla-fina: #34403A;
-    --pista: #26302B;
-    --prot: #8FA2FF;
-    --carb: #F0B84A;
-    --grasa: #FF86B3;
-    --bien: #5FD3A0;
-    --mal: #FF8A80;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --fondo: #0D1411;
-  --papel: #161F1B;
-  --tinta: #FFFFFF;
-  --tinta-2: #A9B4AE;
-  --regla: #FFFFFF;
-  --regla-fina: #34403A;
-  --pista: #26302B;
-  --prot: #8FA2FF;
-  --carb: #F0B84A;
-  --grasa: #FF86B3;
-  --bien: #5FD3A0;
-  --mal: #FF8A80;
-  color-scheme: dark;
-}
 
 *, *::before, *::after { box-sizing: border-box; }
-html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); -webkit-text-size-adjust: 100%; }
+html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); -webkit-text-size-adjust: 100%; background: var(--fondo); }
 body {
   margin: 0;
   min-height: 100%;
   background: var(--fondo);
+  background-image: linear-gradient(to right, rgba(40, 48, 54, 0.22) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(40, 48, 54, 0.22) 1px, transparent 1px);
+  background-size: 24px 24px;
   color: var(--tinta);
   font-family: var(--fuente);
   font-size: 1rem;
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: rgba(212, 255, 42, 0.15);
 }
 [hidden] { display: none !important; }
 h1, h2, h3, p { margin: 0; }
-button, input, select, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--prot); outline-offset: 2px; }
+button, input, select, textarea { font: inherit; color: inherit; border-radius: 0; }
+:focus-visible { outline: 2px solid var(--volt); outline-offset: 2px; }
 
-/* ---------- estructura ---------- */
+/* ---------- estructura y navegación ---------- */
 .vista {
-  max-width: 36rem;
+  max-width: 39rem;
   margin: 0 auto;
-  padding: 1rem 1rem 6.5rem;
+  padding: 0.9rem 0.85rem 6.75rem;
   outline: none;
 }
 .nav {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
-  display: flex;
-  background: var(--papel);
-  border-top: 3px solid var(--regla);
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  background: #0E1214;
+  border-top: 2px solid var(--regla-fina);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+.nav-marca { display: none; }
 .nav a {
-  flex: 1; text-align: center; text-decoration: none; color: var(--tinta-2);
-  padding: 0.85rem 0.25rem 0.8rem;
-  font-weight: 700; font-stretch: 85%; font-size: 1rem;
-  border-top: 5px solid transparent; margin-top: -3px;
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 3.45rem;
+  text-align: center; text-decoration: none; color: var(--tinta-2);
+  padding: 0.45rem 0.2rem;
+  font-weight: 600; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase;
+  border-right: 1px solid var(--regla-fina);
+  border-top: 3px solid transparent;
+  margin-top: -2px;
 }
-.nav a[aria-current="page"] { color: var(--tinta); border-top-color: var(--tinta); }
+.nav a:last-child { border-right: 0; }
+.nav a::before {
+  content: attr(data-num);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  opacity: 0.6;
+  line-height: 1;
+  margin-bottom: 0.15rem;
+}
+.nav a:hover { background: var(--papel); color: var(--tinta); }
+.nav a[aria-current="page"] {
+  color: var(--volt);
+  background: var(--papel);
+  border-top-color: var(--volt);
+}
+.nav a[aria-current="page"]::before { opacity: 1; color: var(--volt); }
+
 @media (min-width: 56rem) {
   .nav {
-    top: 0; right: auto; bottom: 0; width: 11rem; flex-direction: column;
-    border-top: 0; border-right: 3px solid var(--regla);
-    padding: calc(1.5rem + env(safe-area-inset-top, 0px)) 0 0;
+    top: 0; right: auto; bottom: 0; width: 13.5rem;
+    display: flex; flex-direction: column;
+    border-top: 0; border-right: 2px solid var(--regla-fina);
+    padding: calc(1.25rem + env(safe-area-inset-top, 0px)) 0 1rem;
+  }
+  .nav-marca {
+    display: block;
+    padding: 0 1.15rem 1.1rem;
+    margin-bottom: 0.65rem;
+    border-bottom: 1px solid var(--regla-fina);
+  }
+  .nav-marca-kicker {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    color: var(--volt);
+    text-transform: uppercase;
+  }
+  .nav-marca-titulo {
+    display: block;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-top: 0.15rem;
   }
   .nav a {
-    flex: none; text-align: left; padding: 0.7rem 1.25rem; margin: 0 -3px 0 0;
-    border-top: 0; border-right: 6px solid transparent; font-size: 1.15rem;
+    flex-direction: row; justify-content: flex-start; gap: 0.65rem;
+    min-height: 3rem;
+    padding: 0.65rem 1.15rem;
+    margin: 0 -2px 0 0;
+    border-top: 0; border-right: 4px solid transparent;
+    border-bottom: 1px solid var(--regla-fina);
+    font-size: 0.95rem;
   }
-  .nav a[aria-current="page"] { border-right-color: var(--tinta); }
-  .vista { padding-bottom: 3rem; padding-top: 1.5rem; }
-  body.con-nav .vista { margin-left: max(13rem, calc(50% - 18rem)); }
+  .nav a::before { margin-bottom: 0; font-size: 0.75rem; }
+  .nav a[aria-current="page"] { border-top-color: transparent; border-right-color: var(--volt); }
+  .vista { max-width: 46rem; padding: 1.75rem 1.75rem 4rem; }
+  body.con-nav .vista { margin-left: max(15rem, calc(50% - 21rem)); }
 }
 
 /* ---------- tipografía ---------- */
-.titulo { font-size: 2.6rem; line-height: 1; font-weight: 900; font-stretch: 75%; letter-spacing: -0.01em; }
-.subtitulo { font-size: 1.35rem; line-height: 1.15; font-weight: 800; font-stretch: 80%; }
-.nota { color: var(--tinta-2); font-size: 0.9rem; }
-.fuerte { font-weight: 800; }
-
-/* ---------- etiqueta (panel con reglas gruesas) ---------- */
-.etiqueta {
-  background: var(--papel);
-  border: 2px solid var(--regla);
-  padding: 0 0.85rem 0.85rem;
-  margin-bottom: 1.25rem;
+.titulo {
+  font-size: 2rem; line-height: 1.05; font-weight: 700;
+  letter-spacing: 0.03em; text-transform: uppercase;
 }
-.etiqueta::before { content: ""; display: block; height: 10px; background: var(--regla); margin: 0 -0.85rem 0.6rem; }
+.subtitulo {
+  font-size: 1.18rem; line-height: 1.2; font-weight: 700;
+  letter-spacing: 0.02em; text-transform: uppercase;
+}
+.rotulo-tec {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+.mono, .fila-valor, .serie-valor, .temporizador-tiempo, table.tabla td, .contador-caja input {
+  font-family: var(--mono);
+}
+.nota { color: var(--tinta-2); font-size: 0.88rem; }
+.fuerte { font-weight: 700; }
+
+/* ---------- paneles y tablero cronógrafo ---------- */
+.etiqueta, .bloque {
+  background: var(--papel);
+  border: 1px solid var(--regla-fina);
+  padding: 0.9rem;
+  margin-bottom: 1.15rem;
+  position: relative;
+}
+.etiqueta { border-top: 3px solid var(--volt); }
+.bloque.atencion { border-left: 4px solid var(--ambar); background: #171B1E; }
 .etiqueta-cabeza { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
-.regla { border: 0; border-top: 1px solid var(--regla); margin: 0.55rem 0; }
-.regla-gruesa { border: 0; border-top: 5px solid var(--regla); margin: 0.6rem 0; }
+.regla { border: 0; border-top: 1px solid var(--regla-fina); margin: 0.7rem 0; }
+.regla-gruesa { border: 0; border-top: 2px solid var(--regla); margin: 0.85rem 0; }
 
 .fila { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
 .fila > :first-child { min-width: 0; }
 .fila-valor { white-space: nowrap; text-align: right; }
-.kcal-grande { font-size: 2.1rem; font-weight: 900; font-stretch: 75%; line-height: 1.05; }
-.kcal-meta { font-weight: 700; color: var(--tinta-2); }
-.barra { height: 8px; background: var(--pista); margin-top: 0.3rem; }
-.barra > span { display: block; height: 100%; background: var(--tinta); width: 0; }
-.barra.prot > span { background: var(--prot); }
-.barra.carb > span { background: var(--carb); }
-.barra.grasa > span { background: var(--grasa); }
-.macro-nombre { font-weight: 800; }
-.macro-nombre::before { content: ""; display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: 0.4rem; background: var(--tinta); }
-.macro-nombre.prot::before { background: var(--prot); }
-.macro-nombre.carb::before { background: var(--carb); }
-.macro-nombre.grasa::before { background: var(--grasa); }
+.barra { height: 8px; background: #0B0D0E; border: 1px solid var(--regla-fina); margin-top: 0.35rem; }
+.barra > span { display: block; height: 100%; background: var(--volt); width: 0; }
 
-/* ---------- fecha ---------- */
-.fecha-barra { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.9rem; }
-.fecha-barra .fecha-texto { flex: 1; text-align: center; font-weight: 700; }
-.fecha-barra .fecha-texto::first-letter { text-transform: uppercase; }
+/* Tablero de 3 celdas en #hoy */
+.tablero {
+  background: var(--papel);
+  border: 1px solid var(--regla-fina);
+  border-top: 3px solid var(--volt);
+  margin-bottom: 1.15rem;
+}
+.tablero.en-pausa { border-top-color: var(--ambar); }
+.tablero.finalizada { border-top-color: var(--bien); }
+.tablero-celdas {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 0.85fr;
+  border-bottom: 1px solid var(--regla-fina);
+}
+@media (max-width: 30rem) {
+  .tablero-celdas { grid-template-columns: 1fr 1fr; }
+  .tablero-celda.celda-rutina { grid-column: 1 / -1; border-right: 0; border-bottom: 1px solid var(--regla-fina); }
+}
+.tablero-celda {
+  padding: 0.7rem 0.8rem;
+  border-right: 1px solid var(--regla-fina);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 0.3rem;
+  min-width: 0;
+}
+.tablero-celda:last-child { border-right: 0; }
+.celda-tope { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
+.tablero-valor {
+  font-size: 1.45rem; font-weight: 700; line-height: 1.1;
+  letter-spacing: 0.02em; text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.tablero-reloj {
+  font-family: var(--mono);
+  font-size: 1.5rem; font-weight: 500; line-height: 1.1;
+  letter-spacing: 0.02em;
+}
+.tablero.en-pausa .tablero-reloj { color: var(--ambar); }
+.estado-led {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  font-family: var(--mono); font-size: 0.68rem; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--tinta-2);
+}
+.estado-led::before {
+  content: ""; width: 0.48rem; height: 0.48rem; background: var(--regla); display: inline-block;
+}
+.estado-led.activo { color: var(--volt); }
+.estado-led.activo::before { background: var(--volt); box-shadow: 0 0 6px rgba(212, 255, 42, 0.7); }
+.estado-led.pausa { color: var(--ambar); }
+.estado-led.pausa::before { background: var(--ambar); }
+.estado-led.fin { color: var(--bien); }
+.estado-led.fin::before { background: var(--bien); }
 
-/* ---------- comidas ---------- */
-.comida { margin-bottom: 1.4rem; }
-.comida-cabeza { border-bottom: 5px solid var(--regla); padding-bottom: 0.25rem; }
+.segmentos {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 3px;
+  padding: 0.55rem 0.8rem;
+  background: #0F1315;
+  border-bottom: 1px solid var(--regla-fina);
+}
+.segmentos i {
+  display: block;
+  height: 7px;
+  background: var(--pista);
+}
+.segmentos i.lleno { background: var(--volt); }
+.tablero.en-pausa .segmentos i.lleno { background: var(--ambar); }
+.tablero.finalizada .segmentos i.lleno { background: var(--bien); }
+.tablero-pie {
+  padding: 0.65rem 0.8rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
+}
+
+/* ---------- barra de fecha ---------- */
+.fecha-barra {
+  display: flex; align-items: stretch;
+  background: var(--papel);
+  border: 1px solid var(--regla-fina);
+  margin-bottom: 0.85rem;
+}
+.fecha-barra .boton.cuadrado { border: 0; min-height: 2.85rem; min-width: 2.9rem; background: transparent; color: var(--tinta); }
+.fecha-barra .boton.cuadrado:hover { background: var(--papel-2); color: var(--volt); }
+.fecha-barra .fecha-centro {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.6rem; flex-wrap: wrap;
+  padding: 0.35rem 0.5rem;
+  border-left: 1px solid var(--regla-fina);
+  border-right: 1px solid var(--regla-fina);
+}
+.fecha-barra .fecha-texto {
+  font-weight: 600; font-size: 0.92rem; letter-spacing: 0.03em; text-transform: uppercase; text-align: center;
+}
+
+/* ---------- listas y secciones ---------- */
+.comida {
+  background: var(--papel);
+  border: 1px solid var(--regla-fina);
+  padding: 0.85rem;
+  margin-bottom: 1.1rem;
+}
+.comida-cabeza {
+  border-bottom: 1px solid var(--regla-fina);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.35rem;
+}
 .lista { list-style: none; margin: 0; padding: 0; }
 .entrada {
   display: block; width: 100%; text-align: left; background: none; border: 0;
-  border-bottom: 1px solid var(--regla-fina); padding: 0.6rem 0; cursor: pointer;
+  border-bottom: 1px solid var(--regla-fina); padding: 0.7rem 0.35rem; cursor: pointer;
 }
-.entrada:hover { background: var(--pista); }
-.entrada-nombre { font-weight: 700; overflow-wrap: anywhere; }
-.entrada-detalle { color: var(--tinta-2); font-size: 0.88rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.7rem; }
-.minis { display: inline-flex; gap: 0.6rem; }
-.mini::before { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.25rem; }
-.mini.prot::before { background: var(--prot); }
-.mini.carb::before { background: var(--carb); }
-.mini.grasa::before { background: var(--grasa); }
-.marca { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0 0.35rem; border: 1.5px solid currentColor; vertical-align: 0.08em; }
-.marca.estimado { color: var(--carb); }
-.marca.verificado { color: var(--bien); }
-.vacio { color: var(--tinta-2); padding: 0.6rem 0; }
+.entrada:hover { background: var(--papel-2); }
+.entrada-nombre { font-weight: 600; font-size: 1rem; overflow-wrap: anywhere; }
+.entrada-detalle {
+  color: var(--tinta-2); font-family: var(--mono); font-size: 0.8rem;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.7rem; margin-top: 0.15rem;
+}
+.marca {
+  display: inline-block; font-family: var(--mono); font-size: 0.68rem; font-weight: 500;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 0.08rem 0.4rem; border: 1px solid currentColor; vertical-align: middle;
+}
+.marca.estimado { color: var(--ambar); background: var(--ambar-suave); }
+.marca.verificado { color: var(--bien); background: var(--bien-suave); }
+.marca.volt { color: var(--volt); background: var(--volt-suave); }
+.vacio {
+  color: var(--tinta-2);
+  padding: 1.1rem 0.85rem;
+  border: 1px dashed var(--regla);
+  background: rgba(11, 13, 14, 0.45);
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  text-align: center;
+  margin: 0.4rem 0;
+}
 
 /* ---------- botones ---------- */
 .boton {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
-  min-height: 2.75rem; padding: 0.55rem 1rem; cursor: pointer;
-  background: var(--tinta); color: var(--papel); border: 2px solid var(--tinta);
-  font-weight: 800; font-stretch: 88%; border-radius: 0; text-decoration: none;
+  min-height: 2.85rem; padding: 0.55rem 1rem; cursor: pointer;
+  background: var(--volt); color: var(--volt-tinta); border: 1px solid var(--volt);
+  font-weight: 700; font-size: 0.9rem; letter-spacing: 0.06em; text-transform: uppercase;
+  border-radius: 0; text-decoration: none;
 }
-.boton.secundario { background: transparent; color: var(--tinta); }
-.boton.texto { background: transparent; color: var(--tinta); border-color: transparent; padding-left: 0; padding-right: 0; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
-.boton.peligro { background: transparent; color: var(--mal); border-color: var(--mal); }
-.boton.cuadrado { min-width: 2.75rem; padding: 0.4rem; font-size: 1.3rem; }
-.boton:disabled { opacity: 0.45; cursor: default; }
-.boton.ancho { width: 100%; }
-.acciones { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; }
+.boton:hover:not(:disabled) { filter: brightness(1.06); }
+.boton:active:not(:disabled) { transform: translateY(1px); }
+.boton.secundario {
+  background: var(--papel-2); color: var(--tinta); border-color: var(--regla);
+}
+.boton.secundario:hover:not(:disabled) { border-color: var(--volt); color: var(--volt); }
+.boton.ambar {
+  background: var(--ambar-suave); color: var(--ambar); border-color: var(--ambar);
+}
+.boton.compacto {
+  min-height: 1.95rem; padding: 0.2rem 0.55rem; font-size: 0.74rem; letter-spacing: 0.08em;
+}
+.boton.texto {
+  background: transparent; color: var(--volt); border-color: transparent;
+  padding-left: 0.15rem; padding-right: 0.15rem; min-height: 2.2rem;
+  text-decoration: underline; text-underline-offset: 0.24em; text-decoration-thickness: 1.5px;
+}
+.boton.peligro {
+  background: var(--mal-suave); color: var(--mal); border-color: var(--mal);
+}
+.boton.cuadrado { min-width: 2.9rem; min-height: 2.9rem; padding: 0.35rem; font-size: 1.3rem; font-family: var(--mono); }
+.boton:disabled { opacity: 0.38; cursor: default; }
+.boton.ancho { width: 100%; min-height: 3.1rem; }
+.acciones { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.85rem; }
 .acciones .crece { flex: 1; }
 
-/* ---------- formularios ---------- */
+/* ---------- formularios e interruptores ---------- */
 .campo { display: block; margin-bottom: 0.85rem; }
-.campo > label, .campo > .campo-etiqueta { display: block; font-weight: 700; margin-bottom: 0.25rem; }
+.campo > label, .campo > .campo-etiqueta {
+  display: block; font-weight: 600; font-size: 0.82rem;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--tinta-2);
+  margin-bottom: 0.3rem;
+}
 .campo-caja { display: flex; align-items: stretch; }
 .campo-caja > input, .campo-caja > select, .campo-caja > textarea { min-width: 0; flex: 1; }
 .campo input[type="text"], .campo input[type="password"], .campo input[type="date"], .campo select, .campo textarea {
-  width: 100%; min-height: 2.75rem; padding: 0.5rem 0.65rem;
-  background: var(--papel); border: 2px solid var(--regla); border-radius: 0;
+  width: 100%; min-height: 2.85rem; padding: 0.5rem 0.7rem;
+  background: #0D1012; color: var(--tinta); border: 1px solid var(--regla); border-radius: 0;
 }
+.campo input[inputmode="decimal"], .campo input[inputmode="numeric"] { font-family: var(--mono); }
 .campo textarea { min-height: 5.5rem; resize: vertical; }
-.campo-sufijo { display: flex; align-items: center; padding: 0 0.65rem; border: 2px solid var(--regla); border-left: 0; background: var(--pista); font-weight: 700; white-space: nowrap; }
-.campo-ayuda { color: var(--tinta-2); font-size: 0.88rem; margin-top: 0.25rem; }
-.campo-error { color: var(--mal); font-weight: 700; font-size: 0.9rem; margin-top: 0.25rem; }
+.campo-sufijo {
+  display: flex; align-items: center; padding: 0 0.7rem;
+  border: 1px solid var(--regla); border-left: 0;
+  background: var(--papel-2); color: var(--tinta-2);
+  font-family: var(--mono); font-size: 0.82rem; white-space: nowrap;
+}
+.campo-ayuda { color: var(--tinta-2); font-size: 0.84rem; margin-top: 0.3rem; }
+.campo-error { color: var(--mal); font-weight: 600; font-size: 0.86rem; margin-top: 0.25rem; }
 .campo.con-error input, .campo.con-error select, .campo.con-error textarea { border-color: var(--mal); }
 .rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.75rem; }
 .rejilla-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 0.5rem; }
 @media (max-width: 26rem) { .rejilla-4 { grid-template-columns: 1fr 1fr; } }
-.casilla { display: flex; align-items: flex-start; gap: 0.55rem; margin-bottom: 0.7rem; cursor: pointer; }
-.casilla input { width: 1.25rem; height: 1.25rem; margin-top: 0.12rem; accent-color: var(--tinta); flex: none; }
 
-.pestanas { display: flex; border-bottom: 3px solid var(--regla); margin-bottom: 1rem; }
-.pestanas button { flex: 1; white-space: nowrap; background: none; border: 0; padding: 0.6rem 0.25rem; font-weight: 800; font-stretch: 85%; color: var(--tinta-2); cursor: pointer; border-bottom: 5px solid transparent; margin-bottom: -3px; }
-.pestanas button[aria-selected="true"] { color: var(--tinta); border-bottom-color: var(--tinta); }
+.casilla {
+  display: flex; align-items: flex-start; gap: 0.65rem;
+  padding: 0.45rem 0; margin-bottom: 0.25rem; cursor: pointer;
+}
+.casilla input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none;
+  width: 1.35rem; height: 1.35rem; margin: 0.05rem 0 0; flex: none;
+  background: #0B0D0E; border: 1.5px solid var(--regla);
+  display: grid; place-content: center; cursor: pointer;
+}
+.casilla input[type="checkbox"]::before {
+  content: ""; width: 0.72rem; height: 0.72rem;
+  background: var(--volt); transform: scale(0);
+}
+.casilla input[type="checkbox"]:checked { border-color: var(--volt); }
+.casilla input[type="checkbox"]:checked::before { transform: scale(1); }
+.casilla input[type="checkbox"]:checked + span { color: var(--tinta); }
 
-/* ---------- hoja (diálogo) ---------- */
+/* ---------- hoja modal (diálogo) ---------- */
 dialog.hoja {
   width: min(34rem, 100%); max-width: 100%; max-height: min(92dvh, 100%); margin: auto auto 0;
-  padding: 0; border: 2px solid var(--regla); border-bottom: 0; background: var(--papel); color: var(--tinta);
+  padding: 0; border: 1px solid var(--regla); border-top: 3px solid var(--volt); border-bottom: 0;
+  background: var(--papel); color: var(--tinta);
   overflow: auto;
 }
-dialog.hoja::backdrop { background: rgba(0, 0, 0, 0.55); }
-@media (min-width: 40rem) { dialog.hoja { margin: auto; border-bottom: 2px solid var(--regla); } }
-.hoja-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; position: sticky; top: 0; background: var(--papel); padding: 0.75rem 1rem; border-bottom: 5px solid var(--regla); z-index: 1; }
+dialog.hoja::backdrop { background: rgba(4, 6, 7, 0.78); }
+@media (min-width: 40rem) { dialog.hoja { margin: auto; border-bottom: 1px solid var(--regla); } }
+.hoja-cabeza {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  position: sticky; top: 0; background: #101417;
+  padding: 0.75rem 1rem; border-bottom: 1px solid var(--regla-fina); z-index: 1;
+}
 .hoja-cuerpo { padding: 1rem 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px)); }
 
-/* ---------- varios ---------- */
-.bloque { background: var(--papel); border: 2px solid var(--regla); padding: 0.85rem; margin-bottom: 1.25rem; }
-.bloque.atencion { border-left-width: 10px; }
-.item-ia { border: 2px solid var(--regla-fina); padding: 0.75rem; margin-bottom: 0.75rem; }
-.item-ia.con-aviso { border-color: var(--carb); }
-.alerta { color: var(--carb); font-weight: 700; font-size: 0.9rem; margin-bottom: 0.5rem; }
-.tabla-ancha { overflow-x: auto; }
-table.tabla { width: 100%; border-collapse: collapse; }
-table.tabla th, table.tabla td { text-align: right; padding: 0.45rem 0.3rem; border-bottom: 1px solid var(--regla-fina); white-space: nowrap; }
+/* ---------- tablas, gráficas y avisos ---------- */
+.tabla-ancha { overflow-x: auto; margin-top: 0.65rem; }
+table.tabla { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+table.tabla th, table.tabla td {
+  text-align: right; padding: 0.5rem 0.4rem;
+  border-bottom: 1px solid var(--regla-fina); white-space: nowrap;
+}
 table.tabla th:first-child, table.tabla td:first-child { text-align: left; }
-table.tabla thead th { border-bottom: 3px solid var(--regla); font-stretch: 85%; }
-.grafica { display: block; width: 100%; height: auto; }
-.grafica .eje { stroke: var(--regla-fina); stroke-width: 1; }
-.grafica .linea { fill: none; stroke: var(--tinta); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.grafica .punto { fill: var(--tinta); }
-.grafica .meta { stroke: var(--bien); stroke-width: 2; stroke-dasharray: 6 5; }
-.grafica text { fill: var(--tinta-2); font-size: 12px; font-family: var(--fuente); }
-.grafica text.meta-texto { fill: var(--bien); font-weight: 700; }
-.pensando { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem; background: var(--pista); margin: 0.75rem 0; font-weight: 700; }
-.centro { text-align: center; padding: 3rem 0.5rem; }
-.centro .titulo { margin-bottom: 0.75rem; }
-.centro p { max-width: 26rem; margin: 0 auto 1rem; }
-.avisos { position: fixed; left: 0; right: 0; bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px)); z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; padding: 0 1rem; pointer-events: none; }
-.aviso { background: var(--tinta); color: var(--papel); padding: 0.6rem 0.9rem; font-weight: 700; max-width: 30rem; }
-.aviso-error { background: var(--mal); color: #fff; }
-:root[data-theme="dark"] .aviso-error { color: #000; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .aviso-error { color: #000; } }
-.separado { margin-top: 1.75rem; }
-.espacio { margin-bottom: 0.75rem; }
-@media (prefers-reduced-motion: no-preference) { .barra > span { transition: width 0.25s ease-out; } }
+table.tabla thead th {
+  border-bottom: 2px solid var(--regla);
+  font-family: var(--mono); font-size: 0.72rem; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--tinta-2);
+}
+.grafica {
+  display: block; width: 100%; height: auto;
+  background: #0D1012; border: 1px solid var(--regla-fina);
+  margin: 0.45rem 0;
+}
+.grafica .eje { stroke: var(--regla-fina); stroke-width: 1; stroke-dasharray: 3 3; }
+.grafica .linea { fill: none; stroke: var(--volt); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.grafica .punto { fill: #0B0D0E; stroke: var(--volt); stroke-width: 2; }
+.grafica text { fill: var(--tinta-2); font-size: 11px; font-family: var(--mono); }
 
-.enlace { color: inherit; font-weight: 700; text-underline-offset: 0.2em; text-decoration-thickness: 2px; overflow-wrap: anywhere; }
-.pasos { margin: 0 0 0.85rem; padding-left: 1.3rem; }
-.pasos li { margin-bottom: 0.3rem; }
+.centro { text-align: center; padding: 3.5rem 0.75rem; }
+.centro .titulo { margin-bottom: 0.75rem; }
+.centro p { max-width: 26rem; margin: 0 auto 1rem; color: var(--tinta-2); }
+
+.avisos {
+  position: fixed; left: 0; right: 0; bottom: calc(4.3rem + env(safe-area-inset-bottom, 0px)); z-index: 25;
+  display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+  padding: 0 1rem; pointer-events: none;
+}
+.aviso {
+  background: #0E1214; color: var(--tinta);
+  border: 1px solid var(--volt); border-left: 4px solid var(--volt);
+  padding: 0.65rem 0.95rem; font-weight: 600; font-size: 0.9rem; max-width: 30rem;
+}
+.aviso-error { border-color: var(--mal); border-left-color: var(--mal); color: #FFD7D7; }
+.separado { margin-top: 1.5rem; }
+.espacio { margin-bottom: 0.75rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .barra > span, .temporizador-progreso > span { transition: width 0.22s linear; }
+  .casilla input[type="checkbox"]::before { transition: transform 0.12s ease-out; }
+}
+
+.enlace { color: var(--volt); font-weight: 600; text-underline-offset: 0.2em; }
 .estado-ok { color: var(--bien); font-weight: 700; }
 
-/* ================= entrenamiento ================= */
-.ejercicio { margin-bottom: 1.6rem; }
-.ejercicio .ultima { margin-top: 0.4rem; }
-.sugerencia { font-weight: 700; margin: 0.15rem 0 0.5rem; padding-left: 0.6rem; border-left: 6px solid var(--tinta); }
-.sugerencia.sug-subir { border-left-color: var(--bien); }
-.sugerencia.sug-tope { border-left-color: var(--carb); }
-.sugerencia.sug-primera { border-left-color: var(--regla-fina); font-weight: 400; }
+/* ================= módulos de entrenamiento ================= */
+.ejercicio {
+  background: var(--papel);
+  border: 1px solid var(--regla-fina);
+  margin-bottom: 1rem;
+  padding: 0.85rem;
+}
+.ejercicio.completado { border-left: 3px solid var(--bien); }
+.ejercicio-cabeza {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem;
+  padding-bottom: 0.45rem; border-bottom: 1px solid var(--regla-fina);
+}
+.ejercicio-meta {
+  font-family: var(--mono); font-size: 0.84rem; font-weight: 500;
+  color: var(--volt); background: var(--volt-suave);
+  border: 1px solid rgba(212, 255, 42, 0.3);
+  padding: 0.1rem 0.45rem; white-space: nowrap;
+}
+.ejercicio .ultima {
+  margin-top: 0.45rem;
+  font-family: var(--mono); font-size: 0.78rem; color: var(--tinta-2);
+}
+.sugerencia {
+  font-weight: 600; font-size: 0.88rem;
+  margin: 0.45rem 0 0.6rem;
+  padding: 0.42rem 0.65rem;
+  background: #101417;
+  border: 1px solid var(--regla-fina);
+  border-left: 4px solid var(--volt);
+}
+.sugerencia.sug-subir { border-left-color: var(--bien); background: rgba(54, 229, 140, 0.07); }
+.sugerencia.sug-tope { border-left-color: var(--ambar); background: rgba(255, 176, 32, 0.07); }
+.sugerencia.sug-primera { border-left-color: var(--regla); font-weight: 500; color: var(--tinta-2); }
+
 .series { list-style: none; margin: 0; padding: 0; }
-.serie { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 2.75rem; padding: 0.45rem 0; border: 0; border-bottom: 1px solid var(--regla-fina); background: none; text-align: left; }
+.serie {
+  display: flex; align-items: center; gap: 0.7rem; width: 100%; min-height: 2.85rem;
+  padding: 0.45rem 0.35rem; border: 0; border-bottom: 1px solid var(--regla-fina);
+  background: none; text-align: left;
+}
 button.serie { cursor: pointer; }
-button.serie:hover { background: var(--pista); }
-.serie-num { flex: none; width: 1.9rem; height: 1.9rem; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--regla); font-weight: 800; font-stretch: 85%; }
-.serie.hecha .serie-num { background: var(--tinta); color: var(--papel); }
+button.serie:hover { background: var(--papel-2); }
+.serie-num {
+  flex: none; width: 1.85rem; height: 1.85rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--regla); font-family: var(--mono); font-size: 0.82rem; font-weight: 500;
+}
+.serie.hecha .serie-num { background: var(--volt); color: var(--volt-tinta); border-color: var(--volt); font-weight: 500; }
 .serie.pendiente .serie-num { border-color: var(--regla-fina); color: var(--tinta-2); }
-.serie-valor { flex: 1; font-weight: 800; font-size: 1.1rem; }
-.serie-activa { border: 2px solid var(--regla); background: var(--papel); padding: 0.7rem; margin: 0.5rem 0; }
-.editor-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0.5rem 0 0.75rem; }
-@media (max-width: 22rem) { .editor-campos { grid-template-columns: 1fr; } }
-.contador label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.25rem; }
+.serie-valor { flex: 1; font-weight: 500; font-size: 1.02rem; }
+.serie-activa {
+  border: 1px solid var(--regla);
+  border-top: 2px solid var(--volt);
+  background: #101417;
+  padding: 0.75rem;
+  margin: 0.55rem 0;
+}
+.serie-activa-tope {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
+  margin-bottom: 0.55rem;
+}
+.pildora-barra {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  min-height: 2.15rem; padding: 0.25rem 0.65rem;
+  background: var(--papel); color: var(--tinta-2);
+  border: 1px solid var(--regla);
+  font-family: var(--mono); font-size: 0.74rem; font-weight: 500;
+  letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+}
+.pildora-barra::before {
+  content: ""; width: 0.45rem; height: 0.45rem; border: 1px solid currentColor; display: inline-block;
+}
+.pildora-barra[aria-pressed="true"] {
+  background: var(--volt-suave); color: var(--volt); border-color: var(--volt);
+}
+.pildora-barra[aria-pressed="true"]::before { background: var(--volt); border-color: var(--volt); }
+
+.editor-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin: 0 0 0.75rem; }
+@media (max-width: 23.5rem) { .editor-campos { grid-template-columns: 1fr; } }
+.contador label {
+  display: block; font-family: var(--mono); font-size: 0.72rem;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--tinta-2);
+  margin-bottom: 0.28rem;
+}
 .contador-caja { display: flex; align-items: stretch; }
-.contador-caja input { flex: 1; min-width: 0; width: 100%; min-height: 3rem; text-align: center; font-size: 1.25rem; font-weight: 800; background: var(--papel); border: 2px solid var(--regla); border-left: 0; border-right: 0; border-radius: 0; }
-.contador-caja .boton { min-width: 3rem; min-height: 3rem; font-size: 1.5rem; padding: 0; }
-.calentamiento { background: var(--papel); border: 2px solid var(--regla); padding: 0.7rem 0.85rem; margin-bottom: 1.4rem; }
-.calentamiento summary { cursor: pointer; }
-.calentamiento[open] summary { margin-bottom: 0.75rem; }
+.contador-caja input {
+  flex: 1; min-width: 0; width: 100%; min-height: 3.1rem;
+  text-align: center; font-size: 1.2rem; font-weight: 500;
+  background: #0B0D0E; color: var(--tinta);
+  border: 1px solid var(--regla); border-left: 0; border-right: 0; border-radius: 0;
+}
+.contador-caja input.es-barra-sola {
+  color: var(--volt); font-size: 0.92rem; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.contador-caja .boton { min-width: 3.05rem; min-height: 3.1rem; font-size: 1.45rem; padding: 0; }
+
+.calentamiento {
+  background: var(--papel);
+  border: 1px solid var(--regla-fina);
+  border-left: 3px solid var(--regla);
+  padding: 0.7rem 0.85rem; margin-bottom: 1rem;
+}
+.calentamiento summary {
+  cursor: pointer; list-style: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+}
+.calentamiento summary::-webkit-details-marker { display: none; }
+.calentamiento summary::after {
+  content: "+"; font-family: var(--mono); font-size: 1.1rem; color: var(--volt);
+}
+.calentamiento[open] summary { margin-bottom: 0.65rem; padding-bottom: 0.45rem; border-bottom: 1px solid var(--regla-fina); }
+.calentamiento[open] summary::after { content: "−"; }
 .calentamiento .casilla:last-child { margin-bottom: 0; }
-.separador-casa { font-weight: 800; font-stretch: 85%; background: var(--tinta); color: var(--papel); padding: 0.35rem 0.6rem; margin: 0 0 1rem; }
+
+.separador-casa {
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  background: var(--ambar-suave); color: var(--ambar);
+  border: 1px solid rgba(255, 176, 32, 0.45); border-left: 4px solid var(--ambar);
+  padding: 0.45rem 0.75rem; margin: 1.15rem 0 0.85rem;
+}
 .fila-ejercicio { display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--regla-fina); }
 .fila-ejercicio .entrada { border-bottom: 0; flex: 1; min-width: 0; }
 .mover { display: flex; gap: 0.35rem; flex: none; }
-.mover .boton { min-height: 2.5rem; min-width: 2.5rem; font-size: 1.1rem; }
+.mover .boton { min-height: 2.55rem; min-width: 2.55rem; font-size: 1.05rem; }
 
-/* temporizador de descanso: fijo sobre la navegación */
-.temporizador {
-  position: fixed; left: 0; right: 0; bottom: calc(3.35rem + env(safe-area-inset-bottom, 0px)); z-index: 6;
+/* Selector rápido de rutina en modal */
+.opcion-rutina {
   display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-  background: var(--tinta); color: var(--papel); padding: 0.5rem 1rem 0.6rem;
+  width: 100%; text-align: left; padding: 0.75rem 0.85rem; margin-bottom: 0.45rem;
+  background: #0F1316; color: var(--tinta); border: 1px solid var(--regla-fina); cursor: pointer;
 }
-.temporizador-rotulo { font-weight: 700; font-size: 0.85rem; }
-.temporizador-tiempo { font-size: 2.9rem; line-height: 1; font-weight: 900; font-stretch: 75%; letter-spacing: -0.01em; }
-.temporizador-botones { display: flex; gap: 0.5rem; }
-.temporizador .boton { color: var(--papel); border-color: var(--papel); min-height: 2.75rem; }
-.temporizador.terminado { background: var(--bien); }
-:root[data-theme="dark"] .temporizador.terminado, :root[data-theme="dark"] .temporizador.terminado .boton { color: #000; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .temporizador.terminado { color: #000; } }
-body.con-temporizador .vista { padding-bottom: 12rem; }
-body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom, 0px)); }
+.opcion-rutina:hover { border-color: var(--volt); background: var(--papel-2); }
+.opcion-rutina.activa { border-color: var(--volt); border-left: 4px solid var(--volt); background: var(--volt-suave); }
+
+/* ---------- cronógrafo de descanso fijo sobre la navegación ---------- */
+.temporizador {
+  position: fixed; left: 0; right: 0; bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px)); z-index: 12;
+  background: #0D1113; color: var(--tinta);
+  border-top: 1px solid var(--regla);
+}
+.temporizador-progreso {
+  height: 5px; background: var(--pista); width: 100%;
+}
+.temporizador-progreso > span {
+  display: block; height: 100%; width: 100%; background: var(--volt);
+}
+.temporizador-cuerpo {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  padding: 0.5rem 0.9rem 0.55rem;
+}
+.temporizador-rotulo {
+  font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.09em;
+  text-transform: uppercase; color: var(--volt);
+}
+.temporizador-tiempo { font-size: 2.45rem; line-height: 1.05; font-weight: 500; letter-spacing: -0.02em; }
+.temporizador-botones { display: flex; gap: 0.45rem; }
+.temporizador .boton { min-height: 2.75rem; padding: 0.45rem 0.8rem; }
+.temporizador.terminado { background: #102419; border-top-color: var(--bien); }
+.temporizador.terminado .temporizador-progreso > span { background: var(--bien); width: 100% !important; }
+.temporizador.terminado .temporizador-rotulo,
+.temporizador.terminado .temporizador-tiempo { color: var(--bien); }
+body.con-temporizador .vista { padding-bottom: 12.2rem; }
+body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom, 0px)); }
 @media (min-width: 56rem) {
-  .temporizador { left: 11rem; bottom: 0; padding-bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px)); }
+  .temporizador { left: 13.5rem; bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
   body.con-temporizador .vista { padding-bottom: 8rem; }
 }
 
-/* semana y series por grupo */
-.semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.3rem; margin: 0.6rem 0 0.2rem; }
-.dia-semana { border: 2px solid var(--regla-fina); min-height: 3.6rem; padding: 0.25rem 0.2rem; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; overflow: hidden; }
-.dia-semana.es-hoy { border-color: var(--regla); }
-.dia-semana.hecho { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
-.dia-letra { font-weight: 900; font-stretch: 80%; }
-.dia-nombre { font-size: 0.68rem; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+/* ---------- semana y series por grupo en #progreso ---------- */
+.semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin: 0.7rem 0 0.25rem; }
+.dia-semana {
+  background: #0F1315; border: 1px solid var(--regla-fina);
+  min-height: 3.7rem; padding: 0.3rem 0.2rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 0.15rem; overflow: hidden;
+}
+.dia-semana.es-hoy { border-color: var(--volt); }
+.dia-semana.hecho { background: var(--volt-suave); color: var(--tinta); border-color: var(--volt); border-top: 3px solid var(--volt); }
+.dia-letra { font-family: var(--mono); font-size: 0.76rem; font-weight: 500; color: var(--tinta-2); }
+.dia-semana.hecho .dia-letra, .dia-semana.es-hoy .dia-letra { color: var(--volt); }
+.dia-nombre { font-size: 0.66rem; font-weight: 600; line-height: 1.1; text-align: center; text-transform: uppercase; overflow-wrap: anywhere; }
 .dia-semana:not(.hecho) .dia-nombre { color: var(--tinta-2); }
-.grupo-fila { margin-bottom: 0.6rem; }
+.grupo-fila { margin-bottom: 0.7rem; }
 .grupo-fila .barra { position: relative; }
 .grupo-fila .barra.cumplida > span { background: var(--bien); }
 .marca-meta { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--tinta); }
@@ -336,20 +669,27 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
 </head>
 <body>
 <nav id="nav" class="nav" aria-label="Secciones" hidden>
-  <a href="#hoy" data-ruta="hoy">Hoy</a>
-  <a href="#rutina" data-ruta="rutina">Rutina</a>
-  <a href="#progreso" data-ruta="progreso">Progreso</a>
-  <a href="#ajustes" data-ruta="ajustes">Ajustes</a>
+  <div class="nav-marca">
+    <span class="nav-marca-kicker">Cronógrafo v2</span>
+    <span class="nav-marca-titulo">Mi entrenamiento</span>
+  </div>
+  <a href="#hoy" data-ruta="hoy" data-num="01">Hoy</a>
+  <a href="#rutina" data-ruta="rutina" data-num="02">Rutina</a>
+  <a href="#progreso" data-ruta="progreso" data-num="03">Progreso</a>
+  <a href="#ajustes" data-ruta="ajustes" data-num="04">Ajustes</a>
 </nav>
 <main id="vista" class="vista" tabindex="-1"></main>
 <div id="temporizador" class="temporizador" role="timer" aria-live="off" hidden>
-  <div>
-    <div id="temporizador-rotulo" class="temporizador-rotulo">Descanso</div>
-    <div id="temporizador-tiempo" class="temporizador-tiempo">0:00</div>
-  </div>
-  <div id="temporizador-botones" class="temporizador-botones">
-    <button type="button" id="temporizador-mas" class="boton secundario">+30 s</button>
-    <button type="button" id="temporizador-saltar" class="boton secundario">Saltar</button>
+  <div class="temporizador-progreso"><span id="temporizador-barra"></span></div>
+  <div class="temporizador-cuerpo">
+    <div>
+      <div id="temporizador-rotulo" class="temporizador-rotulo">Descanso</div>
+      <div id="temporizador-tiempo" class="temporizador-tiempo">0:00</div>
+    </div>
+    <div id="temporizador-botones" class="temporizador-botones">
+      <button type="button" id="temporizador-mas" class="boton secundario">+30 s</button>
+      <button type="button" id="temporizador-saltar" class="boton secundario">Saltar</button>
+    </div>
   </div>
 </div>
 <div id="avisos" class="avisos" aria-live="polite"></div>
@@ -395,7 +735,22 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
     if (typeof ej.seriesPlan === 'number') return ej.seriesPlan;
     return typeof ej.series === 'number' ? ej.series : 3;
   }
-  function siguientePeso(ej, peso) {
+  function esBarraSola(ej, s) {
+    if (!s) return false;
+    if (s.barraSola === true) return true;
+    return !!(ej && ej.carga === 'barra' && (s.peso || 0) === 0);
+  }
+  function pesoBarraEnUnidad(ej, ajustes) {
+    var barra = ajustes && ajustes.pesoBarraLb;
+    if (typeof barra !== 'number' || !(barra > 0)) return null;
+    return (ej && ej.unidad === 'kg') ? r1(barra * 0.45359237) : barra;
+  }
+  function siguientePeso(ej, peso, barraSola) {
+    if (barraSola) {
+      if (ej.carga === 'mancuernas') return MANCUERNAS_KG[0];
+      if (ej.carga === 'placas') return MIN_PLACAS;
+      return PASO_LB;
+    }
     if (ej.carga === 'mancuernas') {
       if (peso == null) return MANCUERNAS_KG[0];
       var mayores = MANCUERNAS_KG.filter(function (m) { return m > peso; });
@@ -417,9 +772,14 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
     var minimo = ej.carga === 'placas' ? MIN_PLACAS : 0;
     return peso - PASO_LB >= minimo ? peso - PASO_LB : null;
   }
-  function textoPeso(ej, peso, ajustes) {
+  function textoPeso(ej, peso, ajustes, barraSola) {
+    var u = (ej && ej.unidad) || 'lb';
+    if (barraSola) {
+      var bReal = pesoBarraEnUnidad(ej, ajustes);
+      if (bReal !== null) return conComa(bReal) + ' ' + u + ' (barra)';
+      return 'barra sola';
+    }
     if (peso == null) return '';
-    var u = ej.unidad || 'lb';
     if (ej.carga === 'corporal') return peso > 0 ? 'corporal + ' + conComa(peso) + ' ' + u : 'peso corporal';
     if (ej.carga === 'barra') {
       var barra = ajustes && ajustes.pesoBarraLb;
@@ -437,18 +797,20 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
   // 1RM estimado con la fórmula de Epley.
   function e1rm(peso, reps) { return reps === 1 ? peso : r1(peso * (1 + reps / 30)); }
 
-  function mejorSerie(ej, series) {
+  function mejorSerie(ej, series, ajustes) {
     var h = hechas(series);
     if (!h.length) return null;
     var porReps = ej.carga === 'corporal' || ej.carga === 'barra';
     var mejor = null;
     h.forEach(function (s) {
-      var peso = s.peso || 0;
-      var cand = { peso: peso, reps: s.reps, valor: porReps ? s.reps : e1rm(peso, s.reps) };
+      var bs = !!s.barraSola;
+      var peso = bs ? (pesoBarraEnUnidad(ej, ajustes) || 0) : (s.peso || 0);
+      var valor = porReps ? s.reps : (peso > 0 ? e1rm(peso, s.reps) : 0);
+      var cand = { peso: bs ? 0 : (s.peso || 0), barraSola: bs, reps: s.reps, valor: valor };
       if (!mejor) { mejor = cand; return; }
       var gana = porReps
         ? (cand.peso > mejor.peso || (cand.peso === mejor.peso && cand.reps > mejor.reps))
-        : cand.valor > mejor.valor;
+        : (cand.valor > mejor.valor || (cand.valor === mejor.valor && cand.reps > mejor.reps));
       if (gana) mejor = cand;
     });
     return mejor;
@@ -457,17 +819,28 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
   // Progresión doble: mismo peso y más repeticiones; al llegar al tope del rango en todas las series, subir.
   function sugerir(ej, ultima) {
     var h = hechas(ultima && ultima.series);
-    if (!h.length) return { tipo: 'primera', peso: null, repsObjetivo: ej.repMin };
-    var tope = Math.max.apply(null, h.map(function (s) { return s.peso || 0; }));
-    var enTope = h.filter(function (s) { return (s.peso || 0) === tope; });
+    if (!h.length) return { tipo: 'primera', peso: null, barraSola: false, repsObjetivo: ej.repMin };
+    var conCarga = h.filter(function (s) { return !s.barraSola; });
+    if (!conCarga.length) {
+      // Todas las series de la última sesión se hicieron con la barra sola
+      var cumplioBarra = h.length >= plan(ej) && h.every(function (s) { return s.reps >= ej.repMax; });
+      if (cumplioBarra) {
+        var sigBarra = siguientePeso(ej, null, true);
+        return { tipo: 'subir', peso: sigBarra, barraSola: false, repsObjetivo: ej.repMin };
+      }
+      var mejoresBarra = Math.max.apply(null, h.map(function (s) { return s.reps; }));
+      return { tipo: 'mantener', peso: 0, barraSola: true, repsObjetivo: Math.min(ej.repMax, mejoresBarra + 1) };
+    }
+    var tope = Math.max.apply(null, conCarga.map(function (s) { return s.peso || 0; }));
+    var enTope = conCarga.filter(function (s) { return (s.peso || 0) === tope; });
     var cumplio = enTope.length >= plan(ej) && enTope.every(function (s) { return s.reps >= ej.repMax; });
     if (cumplio) {
-      var sig = siguientePeso(ej, tope);
-      if (sig === null) return { tipo: 'tope', peso: tope, repsObjetivo: ej.repMax };
-      return { tipo: 'subir', peso: sig, repsObjetivo: ej.repMin };
+      var sig = siguientePeso(ej, tope, false);
+      if (sig === null) return { tipo: 'tope', peso: tope, barraSola: false, repsObjetivo: ej.repMax };
+      return { tipo: 'subir', peso: sig, barraSola: false, repsObjetivo: ej.repMin };
     }
     var mejores = Math.max.apply(null, enTope.map(function (s) { return s.reps; }));
-    return { tipo: 'mantener', peso: tope, repsObjetivo: Math.min(ej.repMax, mejores + 1) };
+    return { tipo: 'mantener', peso: tope, barraSola: false, repsObjetivo: Math.min(ej.repMax, mejores + 1) };
   }
 
   function ultimaVez(sesiones, ejId, antesDe) {
@@ -483,16 +856,20 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
     return mejor;
   }
 
-  function puntosProgreso(sesiones, ejId) {
+  function puntosProgreso(sesiones, ejId, ajustes) {
     var puntos = [];
     (sesiones || []).forEach(function (s) {
       (s.ejercicios || []).forEach(function (e) {
         if (e.ejId !== ejId) return;
-        var m = mejorSerie(e, e.series);
-        if (m) puntos.push({ fecha: s.fecha, peso: m.peso, reps: m.reps, valor: m.valor });
+        var m = mejorSerie(e, e.series, ajustes);
+        if (m) puntos.push({ fecha: s.fecha, peso: m.peso, barraSola: m.barraSola, reps: m.reps, valor: m.valor });
       });
     });
-    return puntos.sort(function (a, b) { return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0; });
+    puntos.sort(function (a, b) { return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0; });
+    if (puntos.length && puntos.every(function (p) { return p.valor === 0; })) {
+      puntos.forEach(function (p) { p.valor = p.reps; p.soloReps = true; });
+    }
+    return puntos;
   }
 
   function seriesPorGrupo(sesiones, desde, hasta) {
@@ -507,6 +884,22 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
     return t;
   }
 
+  function tiempoActivoMs(sesion, ahoraMs) {
+    if (!sesion || !sesion.inicio) return 0;
+    var tope = sesion.fin || sesion.pausadaEn || (ahoraMs != null ? ahoraMs : Date.now());
+    var pausa = typeof sesion.pausaAcumuladaMs === 'number' && sesion.pausaAcumuladaMs > 0 ? sesion.pausaAcumuladaMs : 0;
+    return Math.max(0, tope - sesion.inicio - pausa);
+  }
+
+  function formatoReloj(ms) {
+    var total = Math.max(0, Math.floor((ms || 0) / 1000));
+    var h = Math.floor(total / 3600);
+    var m = Math.floor((total % 3600) / 60);
+    var s = total % 60;
+    if (h > 0) return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
   function resumen(sesion) {
     var series = 0, ejercicios = 0;
     (sesion.ejercicios || []).forEach(function (e) {
@@ -514,7 +907,8 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
       series += n;
       if (n) ejercicios += 1;
     });
-    return { series: series, ejercicios: ejercicios, minutos: sesion.fin && sesion.inicio ? Math.round((sesion.fin - sesion.inicio) / 60000) : null };
+    var minutos = sesion.fin && sesion.inicio ? Math.round(tiempoActivoMs(sesion, sesion.fin) / 60000) : null;
+    return { series: series, ejercicios: ejercicios, minutos: minutos };
   }
 
   // ---------- descansos y temporizador ----------
@@ -529,10 +923,13 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
   function restante(finMs, ahoraMs) { return Math.max(0, Math.ceil((finMs - ahoraMs) / 1000)); }
   function formatoTiempo(seg) { return Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0'); }
 
-  var api = { PASO_LB: PASO_LB, MANCUERNAS_KG: MANCUERNAS_KG, leerNumero: leerNumero, conComa: conComa, sumarDias: sumarDias, hoyLocal: hoyLocal,
-    diaSemana: diaSemana, inicioSemana: inicioSemana, diaDeHoy: diaDeHoy, plan: plan, siguientePeso: siguientePeso, anteriorPeso: anteriorPeso,
-    textoPeso: textoPeso, hechas: hechas, e1rm: e1rm, mejorSerie: mejorSerie, sugerir: sugerir, ultimaVez: ultimaVez, puntosProgreso: puntosProgreso,
-    seriesPorGrupo: seriesPorGrupo, resumen: resumen, descansoTras: descansoTras, restante: restante, formatoTiempo: formatoTiempo };
+  var api = { PASO_LB: PASO_LB, MIN_PLACAS: MIN_PLACAS, MAX_PLACAS: MAX_PLACAS, MANCUERNAS_KG: MANCUERNAS_KG,
+    leerNumero: leerNumero, conComa: conComa, sumarDias: sumarDias, hoyLocal: hoyLocal,
+    diaSemana: diaSemana, inicioSemana: inicioSemana, diaDeHoy: diaDeHoy, plan: plan, esBarraSola: esBarraSola,
+    pesoBarraEnUnidad: pesoBarraEnUnidad, siguientePeso: siguientePeso, anteriorPeso: anteriorPeso,
+    textoPeso: textoPeso, hechas: hechas, e1rm: e1rm, mejorSerie: mejorSerie, sugerir: sugerir, ultimaVez: ultimaVez,
+    puntosProgreso: puntosProgreso, seriesPorGrupo: seriesPorGrupo, tiempoActivoMs: tiempoActivoMs,
+    formatoReloj: formatoReloj, resumen: resumen, descansoTras: descansoTras, restante: restante, formatoTiempo: formatoTiempo };
   root.NT = root.NT || {};
   root.NT.calculo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -791,7 +1188,8 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
   'use strict';
 
   // Copia de seguridad: un archivo JSON con la rutina, los ajustes y todas las sesiones.
-  var APP = 'mi-entrenamiento', VERSION = 1, MAX_CARACTERES = 20 * 1024 * 1024;
+  // Soporta migración transparente desde version: 1 (copias anteriores) a version: 2.
+  var APP = 'mi-entrenamiento', VERSION = 2, MAX_CARACTERES = 20 * 1024 * 1024;
   var ID_SESION = /^sesion_(\d{4}-\d{2}-\d{2})$/;
   var FECHA = /^\d{4}-\d{2}-\d{2}$/;
   function esObjeto(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
@@ -804,8 +1202,45 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
     if (id === 'rutina') return Array.isArray(d.dias) && d.dias.every(esObjeto);
     if (id === 'ajustes') return true;
     var m = ID_SESION.exec(id);
-    if (m) return d.fecha === m[1] && Array.isArray(d.ejercicios) && d.ejercicios.every(esObjeto);
-    return false;
+    if (!m) return false;
+    if (d.fecha !== m[1] || !Array.isArray(d.ejercicios) || !d.ejercicios.every(esObjeto)) return false;
+    if (d.pausaAcumuladaMs != null && (typeof d.pausaAcumuladaMs !== 'number' || !isFinite(d.pausaAcumuladaMs) || d.pausaAcumuladaMs < 0)) return false;
+    if (d.pausadaEn != null && (typeof d.pausadaEn !== 'number' || !isFinite(d.pausadaEn))) return false;
+    return true;
+  }
+
+  function migrarSesion(s) {
+    var copia = JSON.parse(JSON.stringify(s));
+    if (typeof copia.pausaAcumuladaMs !== 'number' || !isFinite(copia.pausaAcumuladaMs) || copia.pausaAcumuladaMs < 0) {
+      copia.pausaAcumuladaMs = 0;
+    }
+    if (copia.fin || typeof copia.pausadaEn !== 'number' || !isFinite(copia.pausadaEn)) {
+      copia.pausadaEn = null;
+    }
+    (copia.ejercicios || []).forEach(function (e) {
+      if (!Array.isArray(e.series)) { e.series = []; return; }
+      e.series = e.series.map(function (sr) {
+        if (!esObjeto(sr)) return sr;
+        var out = Object.assign({}, sr);
+        if (out.barraSola === true) {
+          out.barraSola = true;
+          out.peso = typeof out.peso === 'number' && isFinite(out.peso) ? out.peso : 0;
+        } else {
+          delete out.barraSola;
+        }
+        return out;
+      });
+    });
+    return copia;
+  }
+
+  function migrarDocs(docs) {
+    var nuevos = {};
+    Object.keys(docs).forEach(function (id) {
+      var d = docs[id];
+      nuevos[id] = ID_SESION.test(id) && esObjeto(d) ? migrarSesion(d) : JSON.parse(JSON.stringify(d));
+    });
+    return nuevos;
   }
 
   function leer(texto) {
@@ -814,14 +1249,15 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
     var c;
     try { c = JSON.parse(texto); } catch (e) { return mal('El archivo no es una copia de seguridad válida.'); }
     if (!esObjeto(c) || c.app !== APP) return mal('El archivo no es una copia de seguridad de esta app.');
-    if (c.version !== VERSION) return mal('La copia es de una versión que esta app no sabe leer.');
+    if (c.version !== 1 && c.version !== VERSION) return mal('La copia es de una versión que esta app no sabe leer.');
     if (!esObjeto(c.docs)) return mal('La copia no trae datos.');
     var ids = Object.keys(c.docs);
     if (!ids.length) return mal('La copia está vacía.');
     for (var i = 0; i < ids.length; i++) {
       if (!docValido(ids[i], c.docs[ids[i]])) return mal('La copia tiene datos con un formato inesperado (' + ids[i].slice(0, 30) + ').');
     }
-    return { ok: true, docs: c.docs, exportado: typeof c.exportado === 'string' ? c.exportado : null };
+    var migrados = migrarDocs(c.docs);
+    return { ok: true, versionOrigen: c.version, docs: migrados, exportado: typeof c.exportado === 'string' ? c.exportado : null };
   }
 
   function diasSinCopia(ultimaISO, hoyISO) {
@@ -829,7 +1265,7 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
     return Math.round((Date.parse(hoyISO) - Date.parse(ultimaISO)) / 86400000);
   }
 
-  var api = { armar: armar, leer: leer, nombreArchivo: nombreArchivo, diasSinCopia: diasSinCopia };
+  var api = { VERSION: VERSION, armar: armar, leer: leer, migrarDocs: migrarDocs, migrarSesion: migrarSesion, nombreArchivo: nombreArchivo, diasSinCopia: diasSinCopia };
   root.NT = root.NT || {};
   root.NT.respaldo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -973,7 +1409,7 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
   // Temporizador de descanso. Se guía por la hora de fin (no por contar tics), así sigue exacto
   // aunque el celular pause la página. El aviso sonoro se programa por adelantado con WebAudio.
   function crearTemporizador(o) {
-    var finMs = 0, intervalo = null, audio = null, programados = [];
+    var finMs = 0, totalMs = 0, intervalo = null, audio = null, programados = [];
 
     function contexto() {
       var Clase = root.AudioContext || root.webkitAudioContext;
@@ -1003,11 +1439,13 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
         } catch (e) { /* sin sonido en este navegador */ }
       });
     }
-    function parar() { if (intervalo) { clearInterval(intervalo); intervalo = null; } finMs = 0; }
+    function parar() { if (intervalo) { clearInterval(intervalo); intervalo = null; } finMs = 0; totalMs = 0; }
     function tic() {
       if (!finMs) return;
-      var r = C.restante(finMs, Date.now());
-      o.alTic(r);
+      var ahora = Date.now();
+      var r = C.restante(finMs, ahora);
+      var pct = totalMs > 0 ? Math.max(0, Math.min(100, (finMs - ahora) / totalMs * 100)) : 0;
+      o.alTic(r, pct);
       if (r === 0) {
         parar();
         programados = [];
@@ -1022,14 +1460,17 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
       iniciar: function (segundos) {
         parar();
         if (!(segundos > 0)) { cancelarSonido(); return; }
-        finMs = Date.now() + segundos * 1000;
+        totalMs = segundos * 1000;
+        finMs = Date.now() + totalMs;
         programarSonido(segundos);
-        intervalo = setInterval(tic, 250);
+        intervalo = setInterval(tic, 200);
         tic();
       },
       sumar: function (segundos) {
         if (!finMs) return;
-        finMs += segundos * 1000;
+        var extra = segundos * 1000;
+        finMs += extra;
+        totalMs = Math.max(totalMs + extra, finMs - Date.now());
         programarSonido(Math.max(0, (finMs - Date.now()) / 1000));
         tic();
       },
@@ -1080,6 +1521,7 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
   function borrador(dia, fecha) {
     return {
       fecha: fecha, diaId: dia.id, diaNombre: dia.nombre, inicio: null, fin: null,
+      pausaAcumuladaMs: 0, pausadaEn: null,
       calentamiento: (dia.calentamiento || []).map(function (t) { return { texto: t, hecho: false }; }),
       ejercicios: dia.ejercicios.map(function (e) {
         return { ejId: e.id, nombre: e.nombre, grupo: e.grupo, lugar: e.lugar, carga: e.carga, unidad: e.unidad,
@@ -1088,20 +1530,21 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
     };
   }
 
-  // "50 lb × 12, 11, 10" (agrupa las series seguidas con el mismo peso).
+  // "50 lb × 12, 11, 10" (agrupa las series seguidas con el mismo peso y estado de barra sola).
   function textoSeries(ej, series, ajustes) {
     var grupos = [];
     C.hechas(series).forEach(function (s) {
-      var p = s.peso || 0, ult = grupos[grupos.length - 1];
-      if (ult && ult.peso === p) ult.reps.push(s.reps); else grupos.push({ peso: p, reps: [s.reps] });
+      var p = s.peso || 0, bs = C.esBarraSola(ej, s), ult = grupos[grupos.length - 1];
+      if (ult && ult.peso === p && ult.barraSola === bs) ult.reps.push(s.reps);
+      else grupos.push({ peso: p, barraSola: bs, reps: [s.reps] });
     });
-    return grupos.map(function (g) { return C.textoPeso(ej, g.peso, ajustes) + ' × ' + g.reps.join(', '); }).join('; ');
+    return grupos.map(function (g) { return C.textoPeso(ej, g.peso, ajustes, g.barraSola) + ' × ' + g.reps.join(', '); }).join('; ');
   }
 
   function textoSugerencia(ej, sug, ajustes) {
     if (sug.tipo === 'primera') return 'Primera vez: elige una carga con la que llegues a ' + ej.repMin + ' repeticiones con margen.';
-    if (sug.tipo === 'subir') return 'Hoy toca subir: ' + C.textoPeso(ej, sug.peso, ajustes) + ', buscando ' + sug.repsObjetivo + ' repeticiones.';
-    if (sug.tipo === 'mantener') return 'Hoy: ' + C.textoPeso(ej, sug.peso, ajustes) + ', buscando ' + sug.repsObjetivo + ' repeticiones por serie.';
+    if (sug.tipo === 'subir') return 'Hoy toca subir: ' + C.textoPeso(ej, sug.peso, ajustes, sug.barraSola) + ', buscando ' + sug.repsObjetivo + ' repeticiones.';
+    if (sug.tipo === 'mantener') return 'Hoy: ' + C.textoPeso(ej, sug.peso, ajustes, sug.barraSola) + ', buscando ' + sug.repsObjetivo + ' repeticiones por serie.';
     return ej.carga === 'mancuernas'
       ? 'Ya usas la mancuerna más pesada. Progresa con más repeticiones o bajando más lento.'
       : 'Ya estás en la carga máxima. Progresa con más repeticiones, bajando más lento o a una pierna o un brazo.';
@@ -1114,42 +1557,119 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
     if (o.valor != null) input.value = C.conComa(o.valor);
     var err = h('p', { class: 'campo-error', hidden: true });
     function poner(v) { if (v != null) { input.value = C.conComa(v); err.hidden = true; } }
+    var btnMenos = ui.boton('−', 'secundario cuadrado', function () {
+      if (o.alMenos && o.alMenos()) return;
+      poner(o.menos(C.leerNumero(input.value)));
+    }, { 'aria-label': 'Menos ' + o.etiqueta.toLowerCase() });
+    var btnMas = ui.boton('+', 'secundario cuadrado', function () {
+      if (o.alMas && o.alMas()) return;
+      poner(o.mas(C.leerNumero(input.value)));
+    }, { 'aria-label': 'Más ' + o.etiqueta.toLowerCase() });
     var el = h('div', { class: 'contador' },
       h('label', { for: id, text: o.etiqueta + (o.sufijo ? ' (' + o.sufijo + ')' : '') }),
-      h('div', { class: 'contador-caja' },
-        ui.boton('−', 'secundario cuadrado', function () { poner(o.menos(C.leerNumero(input.value))); }, { 'aria-label': 'Menos ' + o.etiqueta.toLowerCase() }),
-        input,
-        ui.boton('+', 'secundario cuadrado', function () { poner(o.mas(C.leerNumero(input.value))); }, { 'aria-label': 'Más ' + o.etiqueta.toLowerCase() })),
+      h('div', { class: 'contador-caja' }, btnMenos, input, btnMas),
       err);
-    return { el: el, input: input, valor: function () { return input.value.trim() === '' ? null : C.leerNumero(input.value); },
+    return { el: el, input: input, poner: poner,
+      valor: function () { return input.value.trim() === '' ? null : C.leerNumero(input.value); },
       vacio: function () { return input.value.trim() === ''; },
       error: function (m) { err.textContent = m || ''; err.hidden = !m; } };
   }
 
-  // Editor de una serie: peso, repeticiones y el botón que la registra. `alGuardar` recibe {peso, reps}.
-  function editorSerie(ej, inicial, textoBoton, alGuardar) {
-    var info = CARGAS[ej.carga];
-    var peso = contador({ etiqueta: info.etiqueta, sufijo: ej.unidad, decimal: true, valor: inicial.peso,
+  // Editor de una serie: peso (con opción universal de "Barra sola"), repeticiones y botón de registro.
+  function editorSerie(ej, inicial, textoBoton, alGuardar, ajustes, tituloSerie) {
+    var info = CARGAS[ej.carga] || CARGAS.placas;
+    var modoBarra = !!inicial.barraSola || (ej.carga === 'barra' && inicial.peso === 0);
+    var ultimoPesoNum = (!modoBarra && inicial.peso != null) ? inicial.peso : null;
+
+    function etiquetaBarraVisor() {
+      var bReal = C.pesoBarraEnUnidad(ej, ajustes);
+      return bReal !== null ? C.conComa(bReal) + ' ' + (ej.unidad || 'lb') : 'BARRA SOLA';
+    }
+
+    var peso = contador({
+      etiqueta: info.etiqueta, sufijo: ej.unidad, decimal: true,
+      valor: modoBarra ? null : inicial.peso,
       ejemplo: ej.carga === 'placas' ? '12,5' : ej.carga === 'mancuernas' ? '6,25' : '0',
-      mas: function (v) { var s = C.siguientePeso(ej, v); return s === null ? v : s; },
-      menos: function (v) { if (v === null) return C.siguientePeso(ej, null); var a = C.anteriorPeso(ej, v); return a === null ? v : a; } });
+      alMas: function () {
+        if (!modoBarra) return false;
+        fijarBarra(false, C.siguientePeso(ej, null, true));
+        return true;
+      },
+      alMenos: function () {
+        if (modoBarra) return true;
+        var actualNum = peso.valor();
+        if (actualNum !== null && C.anteriorPeso(ej, actualNum) === null && ej.carga !== 'corporal') {
+          ultimoPesoNum = actualNum;
+          fijarBarra(true);
+          return true;
+        }
+        return false;
+      },
+      mas: function (v) { var s = C.siguientePeso(ej, v, false); return s === null ? v : s; },
+      menos: function (v) { if (v === null) return C.siguientePeso(ej, null, false); var a = C.anteriorPeso(ej, v); return a === null ? v : a; }
+    });
+
+    var pildora = h('button', {
+      type: 'button',
+      class: 'pildora-barra',
+      'aria-pressed': modoBarra ? 'true' : 'false',
+      text: 'Barra sola',
+      onclick: function () { fijarBarra(!modoBarra); }
+    });
+
+    function fijarBarra(activo, pesoAlterno) {
+      if (activo) {
+        var actualNum = peso.valor();
+        if (!modoBarra && actualNum !== null && actualNum > 0) ultimoPesoNum = actualNum;
+        modoBarra = true;
+        peso.input.readOnly = true;
+        peso.input.value = etiquetaBarraVisor();
+        peso.input.classList.add('es-barra-sola');
+        peso.error('');
+        pildora.setAttribute('aria-pressed', 'true');
+      } else {
+        modoBarra = false;
+        peso.input.readOnly = false;
+        peso.input.classList.remove('es-barra-sola');
+        var restaurar = pesoAlterno !== undefined ? pesoAlterno
+          : (ultimoPesoNum !== null ? ultimoPesoNum : C.siguientePeso(ej, null, ej.carga === 'barra'));
+        peso.input.value = restaurar != null ? C.conComa(restaurar) : '';
+        peso.error('');
+        pildora.setAttribute('aria-pressed', 'false');
+      }
+    }
+    if (modoBarra) fijarBarra(true);
+
     var objetivo = inicial.repsObjetivo || ej.repMin;
     var reps = contador({ etiqueta: 'Repeticiones', valor: inicial.reps, ejemplo: String(objetivo),
       mas: function (v) { return v === null ? objetivo : Math.min(200, v + 1); },
       menos: function (v) { return v === null ? Math.max(1, objetivo - 1) : Math.max(1, v - 1); } });
+
     var boton = ui.boton(textoBoton, 'ancho', function () {
-      var p = peso.valor(), r = reps.valor(), ok = true;
-      if (peso.vacio()) {
-        if (info.vacio) { peso.error(info.vacio); ok = false; } else p = 0;
-      } else if (p === null || p < 0 || p > 2000 || (info.vacio && p === 0)) { peso.error('Escribe un peso válido.'); ok = false; }
-      else peso.error('');
+      var p = 0, r = reps.valor(), ok = true;
+      if (modoBarra) {
+        peso.error('');
+        p = 0;
+      } else {
+        p = peso.valor();
+        if (peso.vacio()) {
+          if (info.vacio) { peso.error(info.vacio); ok = false; } else p = 0;
+        } else if (p === null || p < 0 || p > 2000 || (info.vacio && p === 0)) {
+          peso.error('Escribe un peso válido o activa Barra sola.'); ok = false;
+        } else peso.error('');
+      }
       if (r === null || r < 1 || r > 200 || Math.round(r) !== r) { reps.error('Escribe las repeticiones (número entero).'); ok = false; }
       else reps.error('');
       if (!ok) return;
       boton.disabled = true;   // evita registrar dos veces con un doble toque
-      alGuardar({ peso: p, reps: r });
+      alGuardar({ peso: p, barraSola: modoBarra, reps: r });
     });
-    return h('div', { class: 'editor-serie' }, h('div', { class: 'editor-campos' }, peso.el, reps.el), boton);
+
+    var tope = h('div', { class: 'serie-activa-tope' },
+      tituloSerie ? h('span', { class: 'fuerte', text: tituloSerie }) : h('span', { class: 'rotulo-tec', text: 'Carga de la serie' }),
+      pildora);
+
+    return h('div', { class: 'editor-serie' }, tope, h('div', { class: 'editor-campos' }, peso.el, reps.el), boton);
   }
 
   function montar(el, ctx) {
@@ -1161,7 +1681,7 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
     var extra = {};           // ejercicios a los que se les pidió una serie adicional
     var cont = h('div');
     el.appendChild(cont);
-    var cabeza = null, tarjetas = [];
+    var cabeza = null, tarjetas = [], relojEl = null;
 
     function esHoy() { return fecha === ctx.hoy(); }
     function diaActual() {
@@ -1179,15 +1699,49 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
       return provisional;
     }
 
+    function actualizarReloj() {
+      if (!relojEl) return;
+      if (!sesion || !sesion.inicio) { relojEl.textContent = '--:--'; return; }
+      relojEl.textContent = C.formatoReloj(C.tiempoActivoMs(sesion, Date.now()));
+    }
+    var pulsoReloj = setInterval(function () {
+      if (sesion && sesion.inicio && !sesion.fin && !sesion.pausadaEn) actualizarReloj();
+    }, 1000);
+
     function guardar() {
       return ctx.almacen.guardarSesion(sesion).catch(function () {
         ctx.avisar('No se pudo guardar el último cambio. Sigue en pantalla y se reintentará con el siguiente registro.', 'error');
       });
     }
-    // Convierte el borrador en sesión real la primera vez que se registra algo.
+
+    function pausarSesion() {
+      if (!sesion || !sesion.inicio || sesion.fin || sesion.pausadaEn) return;
+      sesion.pausadaEn = Date.now();
+      guardar();
+      ctx.temporizador.detener();
+      NT.temporizador.pantalla.soltar();
+      pintarCabeza();
+      ctx.avisar('Sesión en pausa. Tiempo activo detenido.');
+    }
+
+    function reanudarSesion(silencioso) {
+      if (!sesion || !sesion.pausadaEn) return;
+      var ahora = Date.now();
+      sesion.pausaAcumuladaMs = (sesion.pausaAcumuladaMs || 0) + Math.max(0, ahora - sesion.pausadaEn);
+      sesion.pausadaEn = null;
+      if (esHoy() && ctx.estado.ajustes.pantallaEncendida) NT.temporizador.pantalla.mantener();
+      if (!silencioso) {
+        guardar();
+        pintarCabeza();
+        ctx.avisar('Sesión reanudada.');
+      }
+    }
+
+    // Convierte el borrador en sesión real la primera vez que se registra algo; si estaba pausada, reanuda.
     function empezar(vista) {
       if (!sesion) sesion = vista;
       if (!sesion.inicio) sesion.inicio = Date.now();
+      if (sesion.pausadaEn) reanudarSesion(true);
       if (esHoy() && ctx.estado.ajustes.pantallaEncendida) NT.temporizador.pantalla.mantener();
     }
 
@@ -1199,9 +1753,82 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
       var hoy = ctx.hoy();
       return h('div', { class: 'fecha-barra' },
         ui.boton('‹', 'secundario cuadrado', function () { cambiarFecha(C.sumarDias(fecha, -1)); }, { 'aria-label': 'Día anterior' }),
-        h('div', { class: 'fecha-texto', text: (fecha === hoy ? 'Hoy, ' : '') + ui.fechaLarga(fecha) }),
-        fecha !== hoy ? ui.boton('Ir a hoy', 'texto', function () { cambiarFecha(hoy); }) : null,
+        h('div', { class: 'fecha-centro' },
+          h('div', { class: 'fecha-texto', text: (fecha === hoy ? 'Hoy · ' : '') + ui.fechaLarga(fecha) }),
+          fecha !== hoy ? ui.boton('Ir a hoy', 'texto', function () { cambiarFecha(hoy); }) : null),
         ui.boton('›', 'secundario cuadrado', function () { cambiarFecha(C.sumarDias(fecha, 1)); }, { 'aria-label': 'Día siguiente' }));
+    }
+
+    function abrirCambiarRutina() {
+      var vista = actual();
+      var actualId = vista ? vista.diaId : '';
+      var hechasHoy = sesion ? C.resumen(sesion).series : 0;
+      var modal = ui.hoja('Cambiar rutina');
+      var zonaConfirmar = h('div');
+
+      function aplicarCambio(nuevoDia) {
+        if (!sesion) {
+          diaElegido = nuevoDia.id;
+          provisional = null;
+          extra = {};
+          modal.cerrar();
+          pintar();
+          return;
+        }
+        ctx.almacen.borrarSesion(fecha).then(function () {
+          ctx.temporizador.detener();
+          NT.temporizador.pantalla.soltar();
+          sesion = null;
+          provisional = null;
+          diaElegido = nuevoDia.id;
+          extra = {};
+          modal.cerrar();
+          if (vivo) {
+            pintar();
+            ctx.avisar('Rutina cambiada a ' + nuevoDia.nombre + '.');
+          }
+        }, function () {
+          ctx.avisar('No se pudo cambiar la rutina. Intenta de nuevo.', 'error');
+        });
+      }
+
+      modal.cuerpo.appendChild(h('p', { class: 'nota espacio', text: sesion
+        ? (hechasHoy > 0
+            ? 'Ya iniciaste ' + (sesion.diaNombre || 'esta rutina') + ' (' + hechasHoy + (hechasHoy === 1 ? ' serie registrada' : ' series registradas') + '). Elige otra rutina si empezaste la equivocada.'
+            : 'Iniciaste ' + (sesion.diaNombre || 'esta rutina') + ' sin series registradas. Elige la rutina que quieres hacer:')
+        : 'Selecciona la rutina para este día:' }));
+
+      var lista = h('div');
+      ctx.estado.rutina.dias.forEach(function (d) {
+        var totalSeries = d.ejercicios.reduce(function (n, e) { return n + e.series; }, 0);
+        var esActual = d.id === actualId;
+        var btn = h('button', {
+          type: 'button',
+          class: 'opcion-rutina' + (esActual ? ' activa' : ''),
+          onclick: function () {
+            if (esActual) { modal.cerrar(); return; }
+            if (sesion && hechasHoy > 0) {
+              ui.limpiar(zonaConfirmar);
+              var confirmarBtn = ui.boton('Sí, empezar ' + d.nombre, 'peligro', function () {
+                confirmarBtn.disabled = true;
+                aplicarCambio(d);
+              });
+              zonaConfirmar.appendChild(h('div', { class: 'bloque atencion', style: 'margin-top:0.85rem;margin-bottom:0' },
+                h('p', { class: 'espacio', text: (hechasHoy === 1 ? 'Se descartará la serie registrada' : 'Se descartarán las ' + hechasHoy + ' series registradas') + ' en ' + (sesion.diaNombre || 'la sesión actual') + ' para iniciar ' + d.nombre + ' desde cero.' }),
+                h('div', { class: 'acciones' }, confirmarBtn, ui.boton('Cancelar', 'secundario', function () { ui.limpiar(zonaConfirmar); }))));
+            } else {
+              aplicarCambio(d);
+            }
+          }
+        },
+          h('div', {},
+            h('div', { class: 'fuerte', text: d.nombre }),
+            h('div', { class: 'rotulo-tec', text: d.ejercicios.length + ' ejercicios · ' + totalSeries + ' series' })),
+          esActual ? h('span', { class: 'marca volt', text: 'Actual' }) : h('span', { class: 'rotulo-tec', text: 'Elegir →' }));
+        lista.appendChild(btn);
+      });
+      modal.cuerpo.appendChild(lista);
+      modal.cuerpo.appendChild(zonaConfirmar);
     }
 
     function cargar() {
@@ -1211,10 +1838,12 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
       cont.appendChild(ui.cargando());
       Promise.all([ctx.almacen.leerSesion(pedida), ctx.almacen.leerSesionesDesde(C.sumarDias(ctx.hoy(), -DIAS_HISTORIAL))]).then(function (r) {
         if (!vivo || pedida !== fecha) return;
-        // Copia propia: lo leído puede venir congelado y la sesión se va modificando.
-        sesion = r[0] ? JSON.parse(JSON.stringify(r[0])) : null;
+        sesion = r[0] ? NT.respaldo.migrarSesion(r[0]) : null;
         provisional = null;
         historial = r[1];
+        if (sesion && sesion.inicio && !sesion.fin && !sesion.pausadaEn && esHoy() && ctx.estado.ajustes.pantallaEncendida) {
+          NT.temporizador.pantalla.mantener();
+        }
         pintar();
       }, function () {
         if (!vivo || pedida !== fecha) return;
@@ -1224,54 +1853,89 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
       });
     }
 
-    function selectorDia(etiqueta, valor) {
-      var opciones = ctx.estado.rutina.dias.map(function (d) { return [d.id, d.nombre]; });
-      if (!valor) opciones.unshift(['', 'Elegir…']);
-      var c = ui.campo({ etiqueta: etiqueta, tipo: 'select', valor: valor || '', opciones: opciones });
-      c.input.addEventListener('change', function () { diaElegido = c.valor() || null; pintar(); });
-      return c.el;
-    }
-
-    // ---------- cabecera ----------
+    // ---------- cabecera (tablero cronógrafo de 3 celdas) ----------
     function pintarCabeza() {
       var vista = actual();
       var nueva;
       if (!vista) {
-        nueva = h('section', { class: 'etiqueta', id: 'cabeza' },
-          h('h1', { class: 'titulo', text: 'Descanso' }),
-          h('hr', { class: 'regla' }),
-          h('p', { class: 'espacio', text: 'No hay sesión programada para este día.' }),
-          selectorDia('Entrenar de todos modos', ''));
+        relojEl = null;
+        nueva = h('section', { class: 'tablero', id: 'cabeza' },
+          h('div', { class: 'tablero-pie', style: 'display:block;padding:1rem' },
+            h('span', { class: 'estado-led', text: 'Día libre' }),
+            h('h1', { class: 'titulo', style: 'margin:0.35rem 0 0.5rem', text: 'Descanso' }),
+            h('p', { class: 'nota espacio', text: 'No hay sesión programada para este día.' }),
+            ui.boton('Elegir rutina para entrenar hoy', 'secundario', abrirCambiarRutina)));
       } else {
         var planeadas = vista.ejercicios.reduce(function (n, e) { return n + Math.max(C.plan(e), C.hechas(e.series).length); }, 0);
         var res = C.resumen(vista);
-        var pct = planeadas ? Math.min(100, res.series / planeadas * 100) : 0;
+        var enPausa = !!(sesion && sesion.pausadaEn && !sesion.fin);
+        var terminada = !!(sesion && sesion.fin);
+        var enCurso = !!(sesion && sesion.inicio && !sesion.fin && !sesion.pausadaEn);
+
+        var ledClase = terminada ? 'fin' : enPausa ? 'pausa' : enCurso ? 'activo' : '';
+        var ledTexto = terminada ? 'Terminada' : enPausa ? 'Pausada' : enCurso ? 'En curso' : 'Lista';
+
+        relojEl = h('div', { class: 'tablero-reloj', id: 'reloj-activo', text: '--:--' });
+        actualizarReloj();
+
+        var totalBloques = Math.max(1, Math.min(32, planeadas || 1));
+        var llenos = planeadas ? Math.round(Math.min(1, res.series / planeadas) * totalBloques) : 0;
+        var segs = h('div', { class: 'segmentos', 'aria-hidden': 'true' });
+        for (var b = 0; b < totalBloques; b++) {
+          segs.appendChild(h('i', { class: b < llenos ? 'lleno' : '' }));
+        }
+
         var pie;
         if (!sesion) {
-          pie = h('div', {},
-            h('p', { class: 'nota espacio', text: vista.ejercicios.length + ' ejercicios y ' + planeadas + ' series: unos ' + (planeadas * MIN_POR_SERIE + 5) + ' minutos con el calentamiento. La sesión empieza al registrar la primera serie.' }),
-            selectorDia('Sesión', vista.diaId));
-        } else if (sesion.fin) {
-          pie = h('div', {},
-            h('p', { class: 'fuerte', id: 'sesion-terminada', text: 'Sesión terminada: ' + res.series + (res.series === 1 ? ' serie' : ' series') + (res.minutos !== null ? ' en ' + res.minutos + ' min.' : '.') }),
-            ui.boton('Reabrir sesión', 'texto', function () { sesion.fin = null; guardar(); pintarCabeza(); }));
-        } else {
-          pie = h('div', { class: 'acciones', style: 'margin-top:0.6rem' },
-            ui.boton('Terminar sesión', 'secundario', function () {
-              sesion.fin = Date.now();
+          pie = h('div', { class: 'tablero-pie' },
+            h('p', { class: 'nota', text: vista.ejercicios.length + ' ejercicios · ~' + (planeadas * MIN_POR_SERIE + 5) + ' min con calentamiento. Inicia al registrar la 1.ª serie.' }));
+        } else if (terminada) {
+          pie = h('div', { class: 'tablero-pie' },
+            h('p', { class: 'fuerte', id: 'sesion-terminada', text: 'Sesión terminada: ' + res.series + (res.series === 1 ? ' serie' : ' series') + (res.minutos !== null ? ' en ' + res.minutos + ' min activos.' : '.') }),
+            ui.boton('Reabrir sesión', 'secundario compacto', function () {
+              var huecoPausa = sesion.fin ? Math.max(0, Date.now() - sesion.fin) : 0;
+              sesion.pausaAcumuladaMs = (sesion.pausaAcumuladaMs || 0) + huecoPausa;
+              sesion.fin = null;
+              sesion.pausadaEn = null;
+              if (esHoy() && ctx.estado.ajustes.pantallaEncendida) NT.temporizador.pantalla.mantener();
               guardar();
-              ctx.temporizador.detener();
-              NT.temporizador.pantalla.soltar();
               pintarCabeza();
-              ctx.avisar('Sesión terminada.');
             }));
+        } else {
+          pie = h('div', { class: 'tablero-pie' },
+            h('div', { style: 'display:flex;gap:0.5rem;flex-wrap:wrap;width:100%' },
+              enPausa
+                ? ui.boton('Reanudar sesión', 'ambar crece', function () { reanudarSesion(false); }, { id: 'boton-pausa' })
+                : ui.boton('Pausar sesión', 'secundario crece', pausarSesion, { id: 'boton-pausa' }),
+              ui.boton('Terminar sesión', 'secundario crece', function () {
+                var ahora = Date.now();
+                if (sesion.pausadaEn) {
+                  sesion.pausaAcumuladaMs = (sesion.pausaAcumuladaMs || 0) + Math.max(0, ahora - sesion.pausadaEn);
+                  sesion.pausadaEn = null;
+                }
+                sesion.fin = ahora;
+                guardar();
+                ctx.temporizador.detener();
+                NT.temporizador.pantalla.soltar();
+                pintarCabeza();
+                ctx.avisar('Sesión terminada.');
+              })));
         }
-        nueva = h('section', { class: 'etiqueta', id: 'cabeza' },
-          h('div', { class: 'etiqueta-cabeza' },
-            h('h1', { class: 'titulo', text: vista.diaNombre }),
-            h('span', { class: 'nota', id: 'conteo-series', text: res.series + ' de ' + planeadas + ' series' })),
-          h('div', { class: 'barra' }, h('span', { style: 'width:' + pct.toFixed(1) + '%' })),
-          h('hr', { class: 'regla' }),
+
+        nueva = h('section', { class: 'tablero' + (enPausa ? ' en-pausa' : '') + (terminada ? ' finalizada' : ''), id: 'cabeza' },
+          h('div', { class: 'tablero-celdas' },
+            h('div', { class: 'tablero-celda celda-rutina' },
+              h('div', { class: 'celda-tope' },
+                h('span', { class: 'rotulo-tec', text: 'Rutina' }),
+                ui.boton('Cambiar', 'secundario compacto', abrirCambiarRutina, { id: 'boton-cambiar-rutina' })),
+              h('h1', { class: 'tablero-valor', text: vista.diaNombre })),
+            h('div', { class: 'tablero-celda' },
+              h('span', { class: 'estado-led' + (ledClase ? ' ' + ledClase : ''), id: 'estado-sesion', text: ledTexto }),
+              relojEl),
+            h('div', { class: 'tablero-celda' },
+              h('span', { class: 'rotulo-tec', text: 'Series' }),
+              h('div', { class: 'tablero-reloj', id: 'conteo-series', text: res.series + ' / ' + planeadas }))),
+          segs,
           pie);
       }
       if (cabeza && cabeza.parentNode) cabeza.parentNode.replaceChild(nueva, cabeza);
@@ -1305,10 +1969,12 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
       var ej = vista.ejercicios[i], s = ej.series[k];
       var hoja = ui.hoja('Editar serie ' + (k + 1));
       hoja.cuerpo.appendChild(h('p', { class: 'fuerte espacio', text: ej.nombre }));
-      hoja.cuerpo.appendChild(editorSerie(ej, { peso: s.peso, reps: s.reps }, 'Guardar cambios', function (v) {
-        ej.series[k] = { peso: v.peso, reps: v.reps, t: s.t };
+      hoja.cuerpo.appendChild(editorSerie(ej, { peso: s.peso, barraSola: C.esBarraSola(ej, s), reps: s.reps }, 'Guardar cambios', function (v) {
+        var nuevaSerie = { peso: v.peso, reps: v.reps, t: s.t };
+        if (v.barraSola) nuevaSerie.barraSola = true;
+        ej.series[k] = nuevaSerie;
         guardar(); hoja.cerrar(); pintarTarjeta(i); pintarCabeza();
-      }));
+      }, ctx.estado.ajustes));
       hoja.cuerpo.appendChild(h('div', { class: 'acciones' }, ui.boton('Borrar serie', 'peligro', function () {
         ej.series.splice(k, 1);
         guardar(); hoja.cerrar(); pintarTarjeta(i); pintarCabeza();
@@ -1324,38 +1990,44 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
       ej.series.forEach(function (s, k) {
         filas.appendChild(h('li', {}, h('button', { type: 'button', class: 'serie hecha', onclick: function () { editarSerie(vista, i, k); } },
           h('span', { class: 'serie-num', text: String(k + 1) }),
-          h('span', { class: 'serie-valor', text: C.textoPeso(ej, s.peso || 0, aj) + ' × ' + s.reps }),
-          h('span', { class: 'nota', text: 'Editar' }))));
+          h('span', { class: 'serie-valor', text: C.textoPeso(ej, s.peso || 0, aj, C.esBarraSola(ej, s)) + ' × ' + s.reps }),
+          h('span', { class: 'rotulo-tec', text: 'Editar' }))));
       });
       if (n < planeadas || extra[i]) {
-        // Punto de partida: el peso de la serie anterior de hoy; si no, el sugerido.
-        var pesoInicial = n ? ej.series[n - 1].peso : sug.peso;
+        // Punto de partida: el peso/modo de la serie anterior de hoy; si no, el sugerido.
+        var ant = n ? ej.series[n - 1] : null;
+        var pesoInicial = ant ? ant.peso : sug.peso;
+        var barraInicial = ant ? C.esBarraSola(ej, ant) : !!sug.barraSola;
+        var tituloSerie = 'Serie ' + (n + 1) + (n < planeadas ? ' de ' + planeadas : ' (adicional)');
         filas.appendChild(h('li', { class: 'serie-activa' },
-          h('p', { class: 'fuerte', text: 'Serie ' + (n + 1) + (n < planeadas ? ' de ' + planeadas : ' (adicional)') }),
-          editorSerie(ej, { peso: pesoInicial, repsObjetivo: sug.repsObjetivo }, 'Serie hecha', function (v) {
+          editorSerie(ej, { peso: pesoInicial, barraSola: barraInicial, repsObjetivo: sug.repsObjetivo }, 'Serie hecha', function (v) {
             empezar(vista);
-            ej.series.push({ peso: v.peso, reps: v.reps, t: Date.now() });
+            var reg = { peso: v.peso, reps: v.reps, t: Date.now() };
+            if (v.barraSola) reg.barraSola = true;
+            ej.series.push(reg);
             delete extra[i];
             guardar();
             pintarTarjeta(i);
             pintarCabeza();
             if (!esHoy()) return;
             var seg = C.descansoTras(sesion, i, n, aj);
-            if (seg > 0) ctx.temporizador.iniciar(seg, n + 1 >= planeadas ? 'Descanso antes del siguiente ejercicio' : 'Descanso');
+            if (seg > 0) ctx.temporizador.iniciar(seg, n + 1 >= planeadas ? 'Descanso · siguiente ejercicio' : 'Descanso');
             else { ctx.temporizador.iniciar(0); ctx.avisar('Última serie registrada. Ya puedes terminar la sesión.'); }
-          })));
+          }, aj, tituloSerie)));
         for (var k = n + 1; k < planeadas; k++) {
-          filas.appendChild(h('li', { class: 'serie pendiente' }, h('span', { class: 'serie-num', text: String(k + 1) }), h('span', { class: 'nota', text: 'Pendiente' })));
+          filas.appendChild(h('li', { class: 'serie pendiente' },
+            h('span', { class: 'serie-num', text: String(k + 1) }),
+            h('span', { class: 'rotulo-tec', text: 'Pendiente' })));
         }
       }
-      return h('section', { class: 'ejercicio', 'data-ej': ej.ejId },
-        h('div', { class: 'comida-cabeza fila' },
+      return h('section', { class: 'ejercicio' + (n >= planeadas ? ' completado' : ''), 'data-ej': ej.ejId },
+        h('div', { class: 'ejercicio-cabeza' },
           h('h2', { class: 'subtitulo', text: ej.nombre }),
-          h('span', { class: 'fila-valor fuerte', text: planeadas + ' × ' + ej.repMin + '–' + ej.repMax })),
-        h('p', { class: 'nota ultima', text: ultima ? 'Última vez (' + ui.fechaCorta(ultima.fecha) + '): ' + textoSeries(ej, ultima.series, aj) : 'Sin registros anteriores.' }),
+          h('span', { class: 'ejercicio-meta', text: planeadas + ' × ' + ej.repMin + '–' + ej.repMax })),
+        h('p', { class: 'ultima', text: ultima ? 'Última (' + ui.fechaCorta(ultima.fecha) + '): ' + textoSeries(ej, ultima.series, aj) : 'Sin registros anteriores.' }),
         h('p', { class: 'sugerencia sug-' + sug.tipo, text: textoSugerencia(ej, sug, aj) }),
         filas,
-        (n >= planeadas && !extra[i]) ? ui.boton('Agregar serie', 'texto', function () { extra[i] = true; pintarTarjeta(i); }) : null);
+        (n >= planeadas && !extra[i]) ? ui.boton('+ Agregar serie extra', 'texto', function () { extra[i] = true; pintarTarjeta(i); }) : null);
     }
     function pintarTarjeta(i) {
       var nueva = tarjeta(actual(), i);
@@ -1413,7 +2085,7 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
       vista.ejercicios.forEach(function (e, i) {
         if (e.lugar === 'casa' && !enCasa) {
           enCasa = true;
-          cont.appendChild(h('p', { class: 'separador-casa', text: 'En casa, con mancuernas' }));
+          cont.appendChild(h('p', { class: 'separador-casa', text: 'En casa · con mancuernas' }));
         }
         cont.appendChild(pintarTarjeta(i));
       });
@@ -1421,7 +2093,7 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
     }
 
     cargar();
-    return function () { vivo = false; };
+    return function () { vivo = false; clearInterval(pulsoReloj); };
   }
 
   NT.vistas.hoy = { montar: montar, borrador: borrador, textoSeries: textoSeries, textoSugerencia: textoSugerencia };
@@ -1674,16 +2346,16 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
       function mostrar() {
         ui.limpiar(zona);
         var id = sel.valor(), ej = vistos[id];
-        var puntos = C.puntosProgreso(sesiones, id);
+        var puntos = C.puntosProgreso(sesiones, id, ctx.estado.ajustes);
         if (!puntos.length) { zona.appendChild(h('p', { class: 'vacio', text: 'Aún no hay series registradas de este ejercicio.' })); return; }
-        var porReps = ej.carga === 'corporal' || ej.carga === 'barra';
+        var porReps = ej.carga === 'corporal' || ej.carga === 'barra' || !!puntos[0].soloReps;
         var rotulo = porReps ? 'Repeticiones de la mejor serie' : '1RM estimado, en ' + ej.unidad + ' (fórmula de Epley)';
         zona.appendChild(h('p', { class: 'nota', text: rotulo }));
         zona.appendChild(grafica(puntos, rotulo + ': de ' + ui.num(puntos[0].valor, true) + ' a ' + ui.num(puntos[puntos.length - 1].valor, true)));
         var cuerpo = h('tbody');
         puntos.slice(-8).reverse().forEach(function (p) {
           cuerpo.appendChild(h('tr', {}, h('td', { text: ui.fechaCorta(p.fecha) }),
-            h('td', { text: C.textoPeso(ej, p.peso, ctx.estado.ajustes) + ' × ' + p.reps }),
+            h('td', { text: C.textoPeso(ej, p.peso, ctx.estado.ajustes, p.barraSola) + ' × ' + p.reps }),
             h('td', { class: 'fuerte', text: ui.num(p.valor, true) })));
         });
         zona.appendChild(h('div', { class: 'tabla-ancha' }, h('table', { class: 'tabla' },
@@ -1746,7 +2418,7 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
     // ---------- barra ----------
     var aj = ctx.estado.ajustes;
     var barra = ui.campo({ etiqueta: 'Peso de la barra', tipo: 'numero', valor: aj.pesoBarraLb, sufijo: 'lb', ejemplo: 'desconocido',
-      ayuda: 'Es la barra del hip thrust y las búlgaras. Mientras esté vacío, la app anota “barra + lo que añadas”. Si un día la pesas, escríbelo aquí y todo tu historial pasará a mostrarse en libras reales.' });
+      ayuda: 'Se aplica a los ejercicios de barra (hip thrust, búlgaras) y a cualquier serie donde marques “Barra sola”. Mientras esté vacío, la app anota “barra sola” o “barra + lo que añadas”. Si un día la pesas, escríbelo aquí y tu historial pasará a mostrarse en peso real.' });
     var guardarBarra = ui.boton('Guardar peso de la barra', '', function () {
       var texto = barra.valor().trim();
       var n = texto === '' ? null : C.leerNumero(texto);
@@ -1903,17 +2575,22 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
   // ---------- barra del temporizador (vive fuera de las vistas) ----------
   function prepararTemporizador() {
     var barra = document.getElementById('temporizador');
+    var barraProg = document.getElementById('temporizador-barra');
     var tiempo = document.getElementById('temporizador-tiempo');
     var rotulo = document.getElementById('temporizador-rotulo');
     var botones = document.getElementById('temporizador-botones');
     var ocultar = null;
     var t = NT.temporizador.crearTemporizador({
       ajustes: function () { return ctx.estado.ajustes; },
-      alTic: function (r) { tiempo.textContent = C.formatoTiempo(r); },
+      alTic: function (r, pct) {
+        tiempo.textContent = C.formatoTiempo(r);
+        if (barraProg) barraProg.style.width = (pct != null ? pct : 100).toFixed(1) + '%';
+      },
       alTerminar: function (saltado) {
         if (saltado) { barra.hidden = true; document.body.classList.remove('con-temporizador'); return; }
         rotulo.textContent = 'Descanso terminado';
         tiempo.textContent = '¡Vamos!';
+        if (barraProg) barraProg.style.width = '100%';
         botones.hidden = true;
         barra.classList.add('terminado');
         ocultar = setTimeout(function () { barra.hidden = true; document.body.classList.remove('con-temporizador'); }, 6000);
@@ -1926,6 +2603,7 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
         if (ocultar) { clearTimeout(ocultar); ocultar = null; }
         if (!(segundos > 0)) { t.iniciar(0); barra.hidden = true; document.body.classList.remove('con-temporizador'); return; }
         rotulo.textContent = texto;
+        if (barraProg) barraProg.style.width = '100%';
         botones.hidden = false;
         barra.classList.remove('terminado');
         barra.hidden = false;
@@ -1964,12 +2642,12 @@ body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom
     });
   }
 
-  root.addEventListener('hashchange', montar);
+  if (typeof root.addEventListener === 'function') root.addEventListener('hashchange', montar);
   NT.app = { iniciar: iniciar, AJUSTES_INICIALES: AJUSTES_INICIALES, NOMBRE_BD: NOMBRE_BD };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
-NT.version = "2026-11-13 (3629a8)";
-NT.app.iniciar();
+NT.version = "2026-12-10 (v2-cronografo)";
+if (typeof document !== 'undefined' && typeof document.getElementById === 'function') NT.app.iniciar();
 
 </script>
 <script>
