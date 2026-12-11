@@ -1,6 +1,6 @@
 // Guarda la app en el dispositivo para que abra sin internet.
-// La versión cambia en cada publicación; al cambiar, se descarga la app nueva y se descarta la anterior.
-const CACHE = 'mi-entrenamiento-v2-20261210';
+// La versión cambia en cada publicación; al cambiar, fuerza descarga fresca desde la red y descarta la caché anterior.
+const CACHE = 'mi-entrenamiento-v2.1-20261210';
 const ARCHIVOS = [
   './',
   'index.html',
@@ -17,7 +17,11 @@ const ARCHIVOS = [
 ];
 
 self.addEventListener('install', (ev) => {
-  ev.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  ev.waitUntil(
+    caches.open(CACHE)
+      .then((c) => c.addAll(ARCHIVOS.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (ev) => {

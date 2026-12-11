@@ -698,8 +698,13 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
 (function (root) {
   'use strict';
 
-  var PASO_LB = 12.5, MIN_PLACAS = 12.5, MAX_PLACAS = 150;
+  var PASO_LB = 12.5, MIN_PLACAS = 12.5, MAX_PLACAS = 150, LB_A_KG = 0.45359237;
   var MANCUERNAS_KG = [6.25, 8, 20];
+
+  function claveEjercicio(nombre) {
+    return String(nombre == null ? '' : nombre).toLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
 
   // ---------- números y fechas ----------
   function leerNumero(texto) {
@@ -743,7 +748,28 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
   function pesoBarraEnUnidad(ej, ajustes) {
     var barra = ajustes && ajustes.pesoBarraLb;
     if (typeof barra !== 'number' || !(barra > 0)) return null;
-    return (ej && ej.unidad === 'kg') ? r1(barra * 0.45359237) : barra;
+    return (ej && ej.unidad === 'kg') ? r1(barra * LB_A_KG) : barra;
+  }
+  function listaPesosCorporales(fuente) {
+    var arr = Array.isArray(fuente) ? fuente : (fuente && Array.isArray(fuente.registros) ? fuente.registros : []);
+    return arr.filter(function (x) { return x && typeof x.fecha === 'string' && typeof x.kg === 'number' && isFinite(x.kg) && x.kg > 0; })
+      .slice().sort(function (a, b) { return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0; });
+  }
+  function pesoCorporalEn(fuente, fechaISO) {
+    var lista = listaPesosCorporales(fuente);
+    if (!lista.length) return null;
+    if (!fechaISO) return lista[lista.length - 1].kg;
+    var elegido = null;
+    for (var i = 0; i < lista.length; i++) {
+      if (lista[i].fecha <= fechaISO) elegido = lista[i].kg;
+    }
+    return elegido !== null ? elegido : lista[0].kg;
+  }
+  function cargaCorporalKg(ej, lastre, pesoCorpKg) {
+    if (typeof pesoCorpKg !== 'number' || !isFinite(pesoCorpKg) || !(pesoCorpKg > 0)) return null;
+    var extra = typeof lastre === 'number' && isFinite(lastre) && lastre > 0 ? lastre : 0;
+    var extraKg = ((ej && ej.unidad) || 'lb') === 'kg' ? extra : extra * LB_A_KG;
+    return r1(pesoCorpKg + extraKg);
   }
   function siguientePeso(ej, peso, barraSola) {
     if (barraSola) {
@@ -772,7 +798,7 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
     var minimo = ej.carga === 'placas' ? MIN_PLACAS : 0;
     return peso - PASO_LB >= minimo ? peso - PASO_LB : null;
   }
-  function textoPeso(ej, peso, ajustes, barraSola) {
+  function textoPeso(ej, peso, ajustes, barraSola, pesoCorpKg) {
     var u = (ej && ej.unidad) || 'lb';
     if (barraSola) {
       var bReal = pesoBarraEnUnidad(ej, ajustes);
@@ -780,7 +806,13 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
       return 'barra sola';
     }
     if (peso == null) return '';
-    if (ej.carga === 'corporal') return peso > 0 ? 'corporal + ' + conComa(peso) + ' ' + u : 'peso corporal';
+    if (ej.carga === 'corporal') {
+      var totalKg = cargaCorporalKg(ej, peso, pesoCorpKg);
+      if (peso > 0) {
+        return 'corporal + ' + conComa(peso) + ' ' + u + (totalKg !== null ? ' (' + conComa(totalKg) + ' kg)' : '');
+      }
+      return totalKg !== null ? 'corporal (' + conComa(r1(pesoCorpKg)) + ' kg)' : 'peso corporal';
+    }
     if (ej.carga === 'barra') {
       var barra = ajustes && ajustes.pesoBarraLb;
       if (typeof barra === 'number' && barra > 0) return conComa(barra + peso) + ' ' + u;
@@ -797,16 +829,18 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
   // 1RM estimado con la fórmula de Epley.
   function e1rm(peso, reps) { return reps === 1 ? peso : r1(peso * (1 + reps / 30)); }
 
-  function mejorSerie(ej, series, ajustes) {
+  function mejorSerie(ej, series, ajustes, pesoCorpKg) {
     var h = hechas(series);
     if (!h.length) return null;
-    var porReps = ej.carga === 'corporal' || ej.carga === 'barra';
+    var corpConPeso = ej.carga === 'corporal' && typeof pesoCorpKg === 'number' && pesoCorpKg > 0;
+    var porReps = (ej.carga === 'corporal' && !corpConPeso) || ej.carga === 'barra';
     var mejor = null;
     h.forEach(function (s) {
       var bs = !!s.barraSola;
       var peso = bs ? (pesoBarraEnUnidad(ej, ajustes) || 0) : (s.peso || 0);
-      var valor = porReps ? s.reps : (peso > 0 ? e1rm(peso, s.reps) : 0);
-      var cand = { peso: bs ? 0 : (s.peso || 0), barraSola: bs, reps: s.reps, valor: valor };
+      var totalCorp = corpConPeso ? cargaCorporalKg(ej, s.peso || 0, pesoCorpKg) : null;
+      var valor = corpConPeso ? e1rm(totalCorp, s.reps) : (porReps ? s.reps : (peso > 0 ? e1rm(peso, s.reps) : 0));
+      var cand = { peso: bs ? 0 : (s.peso || 0), barraSola: bs, reps: s.reps, valor: valor, pesoCorpKg: corpConPeso ? pesoCorpKg : null };
       if (!mejor) { mejor = cand; return; }
       var gana = porReps
         ? (cand.peso > mejor.peso || (cand.peso === mejor.peso && cand.reps > mejor.reps))
@@ -856,13 +890,14 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
     return mejor;
   }
 
-  function puntosProgreso(sesiones, ejId, ajustes) {
+  function puntosProgreso(sesiones, ejId, ajustes, pesoCorporalDoc) {
     var puntos = [];
     (sesiones || []).forEach(function (s) {
+      var pcKg = pesoCorporalEn(pesoCorporalDoc, s.fecha);
       (s.ejercicios || []).forEach(function (e) {
         if (e.ejId !== ejId) return;
-        var m = mejorSerie(e, e.series, ajustes);
-        if (m) puntos.push({ fecha: s.fecha, peso: m.peso, barraSola: m.barraSola, reps: m.reps, valor: m.valor });
+        var m = mejorSerie(e, e.series, ajustes, pcKg);
+        if (m) puntos.push({ fecha: s.fecha, peso: m.peso, barraSola: m.barraSola, reps: m.reps, valor: m.valor, pesoCorpKg: m.pesoCorpKg });
       });
     });
     puntos.sort(function (a, b) { return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0; });
@@ -923,10 +958,11 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
   function restante(finMs, ahoraMs) { return Math.max(0, Math.ceil((finMs - ahoraMs) / 1000)); }
   function formatoTiempo(seg) { return Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0'); }
 
-  var api = { PASO_LB: PASO_LB, MIN_PLACAS: MIN_PLACAS, MAX_PLACAS: MAX_PLACAS, MANCUERNAS_KG: MANCUERNAS_KG,
-    leerNumero: leerNumero, conComa: conComa, sumarDias: sumarDias, hoyLocal: hoyLocal,
+  var api = { PASO_LB: PASO_LB, MIN_PLACAS: MIN_PLACAS, MAX_PLACAS: MAX_PLACAS, LB_A_KG: LB_A_KG, MANCUERNAS_KG: MANCUERNAS_KG,
+    claveEjercicio: claveEjercicio, leerNumero: leerNumero, conComa: conComa, sumarDias: sumarDias, hoyLocal: hoyLocal,
     diaSemana: diaSemana, inicioSemana: inicioSemana, diaDeHoy: diaDeHoy, plan: plan, esBarraSola: esBarraSola,
-    pesoBarraEnUnidad: pesoBarraEnUnidad, siguientePeso: siguientePeso, anteriorPeso: anteriorPeso,
+    pesoBarraEnUnidad: pesoBarraEnUnidad, listaPesosCorporales: listaPesosCorporales, pesoCorporalEn: pesoCorporalEn,
+    cargaCorporalKg: cargaCorporalKg, siguientePeso: siguientePeso, anteriorPeso: anteriorPeso,
     textoPeso: textoPeso, hechas: hechas, e1rm: e1rm, mejorSerie: mejorSerie, sugerir: sugerir, ultimaVez: ultimaVez,
     puntosProgreso: puntosProgreso, seriesPorGrupo: seriesPorGrupo, tiempoActivoMs: tiempoActivoMs,
     formatoReloj: formatoReloj, resumen: resumen, descansoTras: descansoTras, restante: restante, formatoTiempo: formatoTiempo };
@@ -1057,6 +1093,15 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
 
       leerAjustes: function () { return leer('ajustes').then(function (d) { return d || {}; }); },
       guardarAjustes: function (parcial) { return fusionar('ajustes', parcial); },
+
+      leerPesoCorporal: function () {
+        return leer('peso_corporal').then(function (d) {
+          return d && Array.isArray(d.registros) ? d : { unidad: 'kg', registros: [] };
+        });
+      },
+      guardarPesoCorporal: function (docPeso) {
+        return enCola('peso_corporal', function () { return ref('peso_corporal').set(docPeso); });
+      },
 
       // Datos de este dispositivo que nunca salen en una copia (fecha de la última copia, primer uso).
       leerDispositivo: function () { return leer('dispositivo').then(function (d) { return d || {}; }); },
@@ -1201,12 +1246,114 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
     if (!esObjeto(d)) return false;
     if (id === 'rutina') return Array.isArray(d.dias) && d.dias.every(esObjeto);
     if (id === 'ajustes') return true;
+    if (id === 'peso_corporal') {
+      return Array.isArray(d.registros) && d.registros.every(function (r) {
+        return esObjeto(r) && typeof r.fecha === 'string' && FECHA.test(r.fecha) && typeof r.kg === 'number' && isFinite(r.kg) && r.kg > 0 && r.kg <= 400;
+      });
+    }
     var m = ID_SESION.exec(id);
     if (!m) return false;
     if (d.fecha !== m[1] || !Array.isArray(d.ejercicios) || !d.ejercicios.every(esObjeto)) return false;
     if (d.pausaAcumuladaMs != null && (typeof d.pausaAcumuladaMs !== 'number' || !isFinite(d.pausaAcumuladaMs) || d.pausaAcumuladaMs < 0)) return false;
     if (d.pausadaEn != null && (typeof d.pausadaEn !== 'number' || !isFinite(d.pausadaEn))) return false;
     return true;
+  }
+
+  function claveNombre(nombre) {
+    return root.NT && root.NT.calculo && root.NT.calculo.claveEjercicio
+      ? root.NT.calculo.claveEjercicio(nombre)
+      : String(nombre || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+
+  // Separa IDs heredados cuando se renombró un ejercicio en un día distinto (ej. Fondos vs Bench press inclinado, Dominadas vs Jalón, Aperturas vs Fondos).
+  function idCorregidoEspecifico(idActual, nombre) {
+    var c = claveNombre(nombre);
+    if (idActual === 'fondos' && c === 'aperturas') return 'aperturas';
+    if (idActual === 'bench-inclinado' && c === 'fondos') return 'fondos';
+    if (idActual === 'jalon' && c === 'dominadas') return 'dominadas';
+    return idActual;
+  }
+
+  function repararIdsDocs(docs) {
+    var nuevos = JSON.parse(JSON.stringify(docs || {}));
+    var cambio = false;
+
+    // 1. Corrección directa de los cruces conocidos de v1
+    if (esObjeto(nuevos.rutina) && Array.isArray(nuevos.rutina.dias)) {
+      nuevos.rutina.dias.forEach(function (d) {
+        (d.ejercicios || []).forEach(function (e) {
+          var corr = idCorregidoEspecifico(e.id, e.nombre);
+          if (corr !== e.id) { e.id = corr; cambio = true; }
+        });
+      });
+    }
+    Object.keys(nuevos).forEach(function (k) {
+      if (!ID_SESION.test(k) || !esObjeto(nuevos[k])) return;
+      (nuevos[k].ejercicios || []).forEach(function (e) {
+        var corr = idCorregidoEspecifico(e.ejId, e.nombre);
+        if (corr !== e.ejId) { e.ejId = corr; cambio = true; }
+      });
+    });
+
+    // 2. Desambiguación general: si un mismo ID sigue compartido por nombres distintos, asigna a cada nombre extra su propio ID
+    var nombresPorId = {};
+    var idsUsados = {};
+    function registrar(id, nombre) {
+      if (!id || !nombre) return;
+      var c = claveNombre(nombre);
+      if (!c) return;
+      idsUsados[id] = true;
+      nombresPorId[id] = nombresPorId[id] || [];
+      if (nombresPorId[id].indexOf(c) === -1) nombresPorId[id].push(c);
+    }
+    Object.keys(nuevos).sort().forEach(function (k) {
+      if (!ID_SESION.test(k) || !esObjeto(nuevos[k])) return;
+      (nuevos[k].ejercicios || []).forEach(function (e) { registrar(e.ejId, e.nombre); });
+    });
+    if (esObjeto(nuevos.rutina) && Array.isArray(nuevos.rutina.dias)) {
+      nuevos.rutina.dias.forEach(function (d) {
+        (d.ejercicios || []).forEach(function (e) { registrar(e.id, e.nombre); });
+      });
+    }
+
+    var reasignar = {}; // "idViejo::claveNombre" -> idNuevo
+    Object.keys(nombresPorId).forEach(function (id) {
+      var lista = nombresPorId[id];
+      if (lista.length <= 1) return;
+      // Conserva `id` para el nombre que coincida con `id` o el primero registrado
+      var dueno = lista.find(function (c) { return c === id || c.indexOf(id) === 0 || id.indexOf(c) === 0; }) || lista[0];
+      lista.forEach(function (c) {
+        if (c === dueno) return;
+        var candidato = c;
+        var suf = 2;
+        while (idsUsados[candidato] && !(nombresPorId[candidato] && nombresPorId[candidato].length === 1 && nombresPorId[candidato][0] === c)) {
+          candidato = c + '-' + suf;
+          suf += 1;
+        }
+        idsUsados[candidato] = true;
+        reasignar[id + '::' + c] = candidato;
+      });
+    });
+
+    if (Object.keys(reasignar).length) {
+      if (esObjeto(nuevos.rutina) && Array.isArray(nuevos.rutina.dias)) {
+        nuevos.rutina.dias.forEach(function (d) {
+          (d.ejercicios || []).forEach(function (e) {
+            var llave = e.id + '::' + claveNombre(e.nombre);
+            if (reasignar[llave]) { e.id = reasignar[llave]; cambio = true; }
+          });
+        });
+      }
+      Object.keys(nuevos).forEach(function (k) {
+        if (!ID_SESION.test(k) || !esObjeto(nuevos[k])) return;
+        (nuevos[k].ejercicios || []).forEach(function (e) {
+          var llave = e.ejId + '::' + claveNombre(e.nombre);
+          if (reasignar[llave]) { e.ejId = reasignar[llave]; cambio = true; }
+        });
+      });
+    }
+
+    return { docs: nuevos, cambio: cambio };
   }
 
   function migrarSesion(s) {
@@ -1218,6 +1365,7 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
       copia.pausadaEn = null;
     }
     (copia.ejercicios || []).forEach(function (e) {
+      e.ejId = idCorregidoEspecifico(e.ejId, e.nombre);
       if (!Array.isArray(e.series)) { e.series = []; return; }
       e.series = e.series.map(function (sr) {
         if (!esObjeto(sr)) return sr;
@@ -1238,9 +1386,17 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
     var nuevos = {};
     Object.keys(docs).forEach(function (id) {
       var d = docs[id];
-      nuevos[id] = ID_SESION.test(id) && esObjeto(d) ? migrarSesion(d) : JSON.parse(JSON.stringify(d));
+      if (ID_SESION.test(id) && esObjeto(d)) {
+        nuevos[id] = migrarSesion(d);
+      } else if (id === 'peso_corporal' && esObjeto(d)) {
+        var regs = Array.isArray(d.registros) ? d.registros.slice() : [];
+        regs.sort(function (a, b) { return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0; });
+        nuevos[id] = { unidad: 'kg', registros: regs.map(function (r) { return { fecha: r.fecha, kg: Math.round(r.kg * 10) / 10 }; }) };
+      } else {
+        nuevos[id] = JSON.parse(JSON.stringify(d));
+      }
     });
-    return nuevos;
+    return repararIdsDocs(nuevos).docs;
   }
 
   function leer(texto) {
@@ -1265,7 +1421,7 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
     return Math.round((Date.parse(hoyISO) - Date.parse(ultimaISO)) / 86400000);
   }
 
-  var api = { VERSION: VERSION, armar: armar, leer: leer, migrarDocs: migrarDocs, migrarSesion: migrarSesion, nombreArchivo: nombreArchivo, diasSinCopia: diasSinCopia };
+  var api = { VERSION: VERSION, armar: armar, leer: leer, migrarDocs: migrarDocs, migrarSesion: migrarSesion, repararIdsDocs: repararIdsDocs, nombreArchivo: nombreArchivo, diasSinCopia: diasSinCopia };
   root.NT = root.NT || {};
   root.NT.respaldo = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -1531,20 +1687,20 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
   }
 
   // "50 lb × 12, 11, 10" (agrupa las series seguidas con el mismo peso y estado de barra sola).
-  function textoSeries(ej, series, ajustes) {
+  function textoSeries(ej, series, ajustes, pesoCorpKg) {
     var grupos = [];
     C.hechas(series).forEach(function (s) {
       var p = s.peso || 0, bs = C.esBarraSola(ej, s), ult = grupos[grupos.length - 1];
       if (ult && ult.peso === p && ult.barraSola === bs) ult.reps.push(s.reps);
       else grupos.push({ peso: p, barraSola: bs, reps: [s.reps] });
     });
-    return grupos.map(function (g) { return C.textoPeso(ej, g.peso, ajustes, g.barraSola) + ' × ' + g.reps.join(', '); }).join('; ');
+    return grupos.map(function (g) { return C.textoPeso(ej, g.peso, ajustes, g.barraSola, pesoCorpKg) + ' × ' + g.reps.join(', '); }).join('; ');
   }
 
-  function textoSugerencia(ej, sug, ajustes) {
+  function textoSugerencia(ej, sug, ajustes, pesoCorpKg) {
     if (sug.tipo === 'primera') return 'Primera vez: elige una carga con la que llegues a ' + ej.repMin + ' repeticiones con margen.';
-    if (sug.tipo === 'subir') return 'Hoy toca subir: ' + C.textoPeso(ej, sug.peso, ajustes, sug.barraSola) + ', buscando ' + sug.repsObjetivo + ' repeticiones.';
-    if (sug.tipo === 'mantener') return 'Hoy: ' + C.textoPeso(ej, sug.peso, ajustes, sug.barraSola) + ', buscando ' + sug.repsObjetivo + ' repeticiones por serie.';
+    if (sug.tipo === 'subir') return 'Hoy toca subir: ' + C.textoPeso(ej, sug.peso, ajustes, sug.barraSola, pesoCorpKg) + ', buscando ' + sug.repsObjetivo + ' repeticiones.';
+    if (sug.tipo === 'mantener') return 'Hoy: ' + C.textoPeso(ej, sug.peso, ajustes, sug.barraSola, pesoCorpKg) + ', buscando ' + sug.repsObjetivo + ' repeticiones por serie.';
     return ej.carga === 'mancuernas'
       ? 'Ya usas la mancuerna más pesada. Progresa con más repeticiones o bajando más lento.'
       : 'Ya estás en la carga máxima. Progresa con más repeticiones, bajando más lento o a una pierna o un brazo.';
@@ -1575,10 +1731,11 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
       error: function (m) { err.textContent = m || ''; err.hidden = !m; } };
   }
 
-  // Editor de una serie: peso (con opción universal de "Barra sola"), repeticiones y botón de registro.
-  function editorSerie(ej, inicial, textoBoton, alGuardar, ajustes, tituloSerie) {
+  // Editor de una serie: peso (con opción de "Barra sola" en ejercicios con implemento y "Lastre" en corporales), repeticiones y botón de registro.
+  function editorSerie(ej, inicial, textoBoton, alGuardar, ajustes, tituloSerie, pesoCorpKg) {
     var info = CARGAS[ej.carga] || CARGAS.placas;
-    var modoBarra = !!inicial.barraSola || (ej.carga === 'barra' && inicial.peso === 0);
+    var esCorporal = ej.carga === 'corporal';
+    var modoBarra = !esCorporal && (!!inicial.barraSola || (ej.carga === 'barra' && inicial.peso === 0));
     var ultimoPesoNum = (!modoBarra && inicial.peso != null) ? inicial.peso : null;
 
     function etiquetaBarraVisor() {
@@ -1598,7 +1755,7 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
       alMenos: function () {
         if (modoBarra) return true;
         var actualNum = peso.valor();
-        if (actualNum !== null && C.anteriorPeso(ej, actualNum) === null && ej.carga !== 'corporal') {
+        if (!esCorporal && actualNum !== null && C.anteriorPeso(ej, actualNum) === null) {
           ultimoPesoNum = actualNum;
           fijarBarra(true);
           return true;
@@ -1609,13 +1766,15 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
       menos: function (v) { if (v === null) return C.siguientePeso(ej, null, false); var a = C.anteriorPeso(ej, v); return a === null ? v : a; }
     });
 
-    var pildora = h('button', {
-      type: 'button',
-      class: 'pildora-barra',
-      'aria-pressed': modoBarra ? 'true' : 'false',
-      text: 'Barra sola',
-      onclick: function () { fijarBarra(!modoBarra); }
-    });
+    var pildora = esCorporal
+      ? h('span', { class: 'rotulo-tec', text: typeof pesoCorpKg === 'number' && pesoCorpKg > 0 ? 'Corporal: ' + C.conComa(pesoCorpKg) + ' kg' : '0 = sin lastre' })
+      : h('button', {
+          type: 'button',
+          class: 'pildora-barra',
+          'aria-pressed': modoBarra ? 'true' : 'false',
+          text: 'Barra sola',
+          onclick: function () { fijarBarra(!modoBarra); }
+        });
 
     function fijarBarra(activo, pesoAlterno) {
       if (activo) {
@@ -1967,6 +2126,7 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
     // ---------- ejercicios ----------
     function editarSerie(vista, i, k) {
       var ej = vista.ejercicios[i], s = ej.series[k];
+      var pcHoy = C.pesoCorporalEn(ctx.estado.pesoCorporal, fecha);
       var hoja = ui.hoja('Editar serie ' + (k + 1));
       hoja.cuerpo.appendChild(h('p', { class: 'fuerte espacio', text: ej.nombre }));
       hoja.cuerpo.appendChild(editorSerie(ej, { peso: s.peso, barraSola: C.esBarraSola(ej, s), reps: s.reps }, 'Guardar cambios', function (v) {
@@ -1974,7 +2134,7 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
         if (v.barraSola) nuevaSerie.barraSola = true;
         ej.series[k] = nuevaSerie;
         guardar(); hoja.cerrar(); pintarTarjeta(i); pintarCabeza();
-      }, ctx.estado.ajustes));
+      }, ctx.estado.ajustes, null, pcHoy));
       hoja.cuerpo.appendChild(h('div', { class: 'acciones' }, ui.boton('Borrar serie', 'peligro', function () {
         ej.series.splice(k, 1);
         guardar(); hoja.cerrar(); pintarTarjeta(i); pintarCabeza();
@@ -1983,14 +2143,16 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
 
     function tarjeta(vista, i) {
       var ej = vista.ejercicios[i], aj = ctx.estado.ajustes;
+      var pcHoy = C.pesoCorporalEn(ctx.estado.pesoCorporal, fecha);
       var ultima = C.ultimaVez(historial, ej.ejId, fecha);
+      var pcUltima = ultima ? C.pesoCorporalEn(ctx.estado.pesoCorporal, ultima.fecha) : pcHoy;
       var sug = C.sugerir(ej, ultima);
       var n = ej.series.length, planeadas = C.plan(ej);
       var filas = h('ol', { class: 'series' });
       ej.series.forEach(function (s, k) {
         filas.appendChild(h('li', {}, h('button', { type: 'button', class: 'serie hecha', onclick: function () { editarSerie(vista, i, k); } },
           h('span', { class: 'serie-num', text: String(k + 1) }),
-          h('span', { class: 'serie-valor', text: C.textoPeso(ej, s.peso || 0, aj, C.esBarraSola(ej, s)) + ' × ' + s.reps }),
+          h('span', { class: 'serie-valor', text: C.textoPeso(ej, s.peso || 0, aj, C.esBarraSola(ej, s), pcHoy) + ' × ' + s.reps }),
           h('span', { class: 'rotulo-tec', text: 'Editar' }))));
       });
       if (n < planeadas || extra[i]) {
@@ -2013,7 +2175,7 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
             var seg = C.descansoTras(sesion, i, n, aj);
             if (seg > 0) ctx.temporizador.iniciar(seg, n + 1 >= planeadas ? 'Descanso · siguiente ejercicio' : 'Descanso');
             else { ctx.temporizador.iniciar(0); ctx.avisar('Última serie registrada. Ya puedes terminar la sesión.'); }
-          }, aj, tituloSerie)));
+          }, aj, tituloSerie, pcHoy)));
         for (var k = n + 1; k < planeadas; k++) {
           filas.appendChild(h('li', { class: 'serie pendiente' },
             h('span', { class: 'serie-num', text: String(k + 1) }),
@@ -2024,8 +2186,8 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
         h('div', { class: 'ejercicio-cabeza' },
           h('h2', { class: 'subtitulo', text: ej.nombre }),
           h('span', { class: 'ejercicio-meta', text: planeadas + ' × ' + ej.repMin + '–' + ej.repMax })),
-        h('p', { class: 'ultima', text: ultima ? 'Última (' + ui.fechaCorta(ultima.fecha) + '): ' + textoSeries(ej, ultima.series, aj) : 'Sin registros anteriores.' }),
-        h('p', { class: 'sugerencia sug-' + sug.tipo, text: textoSugerencia(ej, sug, aj) }),
+        h('p', { class: 'ultima', text: ultima ? 'Última (' + ui.fechaCorta(ultima.fecha) + '): ' + textoSeries(ej, ultima.series, aj, pcUltima) : 'Sin registros anteriores.' }),
+        h('p', { class: 'sugerencia sug-' + sug.tipo, text: textoSugerencia(ej, sug, aj, pcHoy) }),
         filas,
         (n >= planeadas && !extra[i]) ? ui.boton('+ Agregar serie extra', 'texto', function () { extra[i] = true; pintarTarjeta(i); }) : null);
     }
@@ -2115,8 +2277,25 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
     return n;
   }
   function idDe(nombre) {
-    var base = nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
+    var base = C.claveEjercicio(nombre).slice(0, 30);
     return (base || 'ejercicio') + '-' + Math.random().toString(36).slice(2, 6);
+  }
+  function resolverIdEjercicio(rutina, actual, nombreNuevo) {
+    var clave = C.claveEjercicio(nombreNuevo);
+    if (actual && C.claveEjercicio(actual.nombre) === clave) return actual.id;
+    // Si ese mismo ejercicio ya existe con el mismo nombre en otro día de la rutina, comparte su ID
+    var existente = null;
+    var usados = {};
+    (rutina.dias || []).forEach(function (d) {
+      (d.ejercicios || []).forEach(function (x) {
+        usados[x.id] = true;
+        if (!existente && C.claveEjercicio(x.nombre) === clave) existente = x.id;
+      });
+    });
+    if (existente) return existente;
+    var limpio = clave.slice(0, 30);
+    if (limpio && !usados[limpio]) return limpio;
+    return idDe(nombreNuevo);
   }
 
   function montar(el, ctx) {
@@ -2158,7 +2337,8 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
         if (a !== null && b !== null && b <= a) { rmax.error('Debe ser mayor que el mínimo.'); b = null; }
         if (!n || s === null || a === null || b === null || d === null) return;
         var tipo = carga.valor(), casa = tipo === 'mancuernas';
-        var nuevo = { id: actual ? actual.id : idDe(n), nombre: n.slice(0, 60), grupo: grupo.valor(), lugar: casa ? 'casa' : 'gimnasio',
+        var nuevoId = resolverIdEjercicio(ctx.estado.rutina, actual, n);
+        var nuevo = { id: nuevoId, nombre: n.slice(0, 60), grupo: grupo.valor(), lugar: casa ? 'casa' : 'gimnasio',
           carga: tipo, unidad: casa ? 'kg' : 'lb', series: s, repMin: a, repMax: b, descanso: d };
         guardar.disabled = true;
         aplicar(function (r) {
@@ -2337,6 +2517,102 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
         filas);
     }
 
+    var refrescarEjercicio = null;
+
+    function guardarRegistroPeso(fechaISO, kg, alTerminar) {
+      var lista = C.listaPesosCorporales(ctx.estado.pesoCorporal).filter(function (r) { return r.fecha !== fechaISO; });
+      if (kg !== null) lista.push({ fecha: fechaISO, kg: Math.round(kg * 10) / 10 });
+      lista.sort(function (a, b) { return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0; });
+      var docNuevo = { unidad: 'kg', registros: lista };
+      return ctx.almacen.guardarPesoCorporal(docNuevo).then(function () {
+        ctx.estado.pesoCorporal = docNuevo;
+        if (alTerminar) alTerminar();
+        if (refrescarEjercicio) refrescarEjercicio();
+        return true;
+      }, function () {
+        ctx.avisar('No se pudo guardar el peso corporal. Intenta de nuevo.', 'error');
+        return false;
+      });
+    }
+
+    function seccionPesoCorporal() {
+      var caja = h('section', { class: 'bloque', id: 'peso-corporal' });
+
+      function abrirModalPeso(existente) {
+        var modal = ui.hoja(existente ? 'Editar peso corporal' : 'Registrar peso corporal');
+        var listaActual = C.listaPesosCorporales(ctx.estado.pesoCorporal);
+        var ultimoKg = listaActual.length ? listaActual[listaActual.length - 1].kg : null;
+        var campoFecha = ui.campo({ etiqueta: 'Fecha', tipo: 'fecha', valor: existente ? existente.fecha : ctx.hoy() });
+        if (existente) campoFecha.input.disabled = true;
+        var campoKg = ui.campo({
+          etiqueta: 'Peso corporal', tipo: 'numero', sufijo: 'kg',
+          valor: existente ? existente.kg : ultimoKg,
+          ejemplo: '74,5',
+          ayuda: 'Se usa para tu gráfica de evolución y para sumar tu peso al lastre en ejercicios corporales (Fondos, Dominadas).'
+        });
+        var btnGuardar = ui.boton('Guardar peso', 'crece', function () {
+          var f = campoFecha.valor();
+          campoFecha.error(/^\d{4}-\d{2}-\d{2}$/.test(f) ? '' : 'Elige una fecha válida.');
+          var n = C.leerNumero(campoKg.valor());
+          var okPeso = n !== null && n >= 25 && n <= 300;
+          campoKg.error(okPeso ? '' : 'Escribe un peso válido entre 25 y 300 kg.');
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || !okPeso) return;
+          btnGuardar.disabled = true;
+          guardarRegistroPeso(f, n, function () {
+            modal.cerrar();
+            pintarCaja();
+            ctx.avisar('Peso corporal guardado.');
+          }).then(function (ok) { if (!ok) btnGuardar.disabled = false; });
+        });
+        var btnBorrar = existente ? ui.boton('Borrar', 'peligro', function () {
+          btnBorrar.disabled = true;
+          guardarRegistroPeso(existente.fecha, null, function () {
+            modal.cerrar();
+            pintarCaja();
+            ctx.avisar('Registro de peso borrado.');
+          }).then(function (ok) { if (!ok) btnBorrar.disabled = false; });
+        }) : null;
+        modal.cuerpo.appendChild(campoFecha.el);
+        modal.cuerpo.appendChild(campoKg.el);
+        modal.cuerpo.appendChild(h('div', { class: 'acciones' }, btnGuardar, btnBorrar));
+      }
+
+      function pintarCaja() {
+        ui.limpiar(caja);
+        var regs = C.listaPesosCorporales(ctx.estado.pesoCorporal);
+        var ult = regs.length ? regs[regs.length - 1] : null;
+        var prev = regs.length > 1 ? regs[regs.length - 2] : null;
+        var deltaTxt = '';
+        if (ult && prev) {
+          var diff = Math.round((ult.kg - prev.kg) * 10) / 10;
+          deltaTxt = ' · ' + (diff > 0 ? '+' : '') + C.conComa(diff) + ' kg vs anterior';
+        }
+        caja.appendChild(h('div', { class: 'etiqueta-cabeza', style: 'margin-bottom:0.55rem' },
+          h('div', {},
+            h('h2', { class: 'subtitulo', text: 'Peso corporal' }),
+            ult ? h('p', { class: 'rotulo-tec', style: 'margin-top:0.15rem', text: 'Actual: ' + C.conComa(ult.kg) + ' kg (' + ui.fechaCorta(ult.fecha) + ')' + deltaTxt }) : null),
+          ui.boton('Registrar peso', 'secundario compacto', function () { abrirModalPeso(null); }, { id: 'boton-registrar-peso' })));
+
+        if (!regs.length) {
+          caja.appendChild(h('p', { class: 'vacio', text: 'Aún no has registrado tu peso corporal. Anótalo en kg para ver tu gráfica y calcular carga total (peso + lastre) en Fondos y Dominadas.' }));
+          return;
+        }
+        var puntos = regs.map(function (r) { return { fecha: r.fecha, valor: r.kg }; });
+        caja.appendChild(grafica(puntos, 'Peso corporal en kg: de ' + ui.num(puntos[0].valor, true) + ' a ' + ui.num(puntos[puntos.length - 1].valor, true) + ' kg'));
+        var lista = h('ul', { class: 'lista' });
+        regs.slice(-6).reverse().forEach(function (r) {
+          lista.appendChild(h('li', {}, h('button', { type: 'button', class: 'entrada', onclick: function () { abrirModalPeso(r); } },
+            h('div', { class: 'fila' },
+              h('span', { class: 'entrada-nombre', text: ui.fechaLarga(r.fecha) }),
+              h('span', { class: 'fila-valor fuerte', text: C.conComa(r.kg) + ' kg' })))));
+        });
+        caja.appendChild(lista);
+      }
+
+      pintarCaja();
+      return caja;
+    }
+
     function porEjercicio(sesiones) {
       var vistos = {}, opciones = [];
       ctx.estado.rutina.dias.forEach(function (d) { d.ejercicios.forEach(function (e) { if (!vistos[e.id]) { vistos[e.id] = e; opciones.push([e.id, e.nombre]); } }); });
@@ -2346,22 +2622,32 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
       function mostrar() {
         ui.limpiar(zona);
         var id = sel.valor(), ej = vistos[id];
-        var puntos = C.puntosProgreso(sesiones, id, ctx.estado.ajustes);
+        if (!ej) return;
+        var puntos = C.puntosProgreso(sesiones, id, ctx.estado.ajustes, ctx.estado.pesoCorporal);
         if (!puntos.length) { zona.appendChild(h('p', { class: 'vacio', text: 'Aún no hay series registradas de este ejercicio.' })); return; }
-        var porReps = ej.carga === 'corporal' || ej.carga === 'barra' || !!puntos[0].soloReps;
-        var rotulo = porReps ? 'Repeticiones de la mejor serie' : '1RM estimado, en ' + ej.unidad + ' (fórmula de Epley)';
+        var corpConPeso = ej.carga === 'corporal' && puntos[0].pesoCorpKg !== null;
+        var porReps = (ej.carga === 'corporal' && !corpConPeso) || ej.carga === 'barra' || !!puntos[0].soloReps;
+        var unidad1rm = corpConPeso ? 'kg' : ej.unidad;
+        var rotulo = porReps
+          ? 'Repeticiones de la mejor serie'
+          : (corpConPeso ? '1RM estimado, en kg (peso corporal + lastre, fórmula de Epley)' : '1RM estimado, en ' + unidad1rm + ' (fórmula de Epley)');
         zona.appendChild(h('p', { class: 'nota', text: rotulo }));
         zona.appendChild(grafica(puntos, rotulo + ': de ' + ui.num(puntos[0].valor, true) + ' a ' + ui.num(puntos[puntos.length - 1].valor, true)));
         var cuerpo = h('tbody');
         puntos.slice(-8).reverse().forEach(function (p) {
           cuerpo.appendChild(h('tr', {}, h('td', { text: ui.fechaCorta(p.fecha) }),
-            h('td', { text: C.textoPeso(ej, p.peso, ctx.estado.ajustes, p.barraSola) + ' × ' + p.reps }),
-            h('td', { class: 'fuerte', text: ui.num(p.valor, true) })));
+            h('td', { text: C.textoPeso(ej, p.peso, ctx.estado.ajustes, p.barraSola, p.pesoCorpKg) + ' × ' + p.reps }),
+            h('td', { class: 'fuerte', text: ui.num(p.valor, true) + (porReps ? '' : ' ' + unidad1rm) })));
         });
         zona.appendChild(h('div', { class: 'tabla-ancha' }, h('table', { class: 'tabla' },
           h('thead', {}, h('tr', {}, h('th', { text: 'Fecha' }), h('th', { text: 'Mejor serie' }), h('th', { text: porReps ? 'Reps' : '1RM est.' }))), cuerpo)));
-        if (!porReps) zona.appendChild(h('p', { class: 'nota', style: 'margin-top:0.5rem', text: 'El 1RM estimado combina peso y repeticiones en un solo número, para ver el progreso aunque el peso no cambie. Es una aproximación.' }));
+        if (ej.carga === 'corporal' && !corpConPeso) {
+          zona.appendChild(h('p', { class: 'nota', style: 'margin-top:0.5rem', text: 'Si registras tu peso corporal arriba, aquí verás el 1RM estimado en kg sumando tu peso corporal y el lastre.' }));
+        } else if (!porReps) {
+          zona.appendChild(h('p', { class: 'nota', style: 'margin-top:0.5rem', text: 'El 1RM estimado combina peso y repeticiones en un solo número, para ver el progreso aunque el peso no cambie. Es una aproximación.' }));
+        }
       }
+      refrescarEjercicio = mostrar;
       sel.input.addEventListener('change', mostrar);
       mostrar();
       return h('section', { class: 'bloque', id: 'por-ejercicio' }, h('h2', { class: 'subtitulo espacio', text: 'Por ejercicio' }), sel.el, zona);
@@ -2386,6 +2672,7 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
       if (!vivo) return;
       ui.limpiar(cont);
       cont.appendChild(semana(sesiones, hoy));
+      cont.appendChild(seccionPesoCorporal());
       cont.appendChild(porEjercicio(sesiones));
       cont.appendChild(historial(sesiones));
     }, function () {
@@ -2414,6 +2701,33 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
         return true;
       }, function () { ctx.avisar('No se pudo guardar. Intenta de nuevo.', 'error'); return false; });
     }
+
+    // ---------- peso corporal rápido ----------
+    var regsPeso = C.listaPesosCorporales(ctx.estado.pesoCorporal);
+    var ultimoPeso = regsPeso.length ? regsPeso[regsPeso.length - 1] : null;
+    var campoPesoHoy = ui.campo({
+      etiqueta: 'Tu peso corporal hoy', tipo: 'numero', valor: ultimoPeso ? ultimoPeso.kg : null, sufijo: 'kg', ejemplo: '74,5',
+      ayuda: 'Se guarda en tu historial por fecha (puedes ver la gráfica completa en Progreso) y se suma automáticamente al lastre convertido de lb a kg en Fondos y Dominadas.'
+    });
+    var guardarPesoHoy = ui.boton('Guardar peso corporal', '', function () {
+      var n = C.leerNumero(campoPesoHoy.valor());
+      if (n === null || n < 25 || n > 300) { campoPesoHoy.error('Escribe un peso válido entre 25 y 300 kg.'); return; }
+      campoPesoHoy.error('');
+      var fHoy = ctx.hoy();
+      var nuevaLista = C.listaPesosCorporales(ctx.estado.pesoCorporal).filter(function (r) { return r.fecha !== fHoy; });
+      nuevaLista.push({ fecha: fHoy, kg: Math.round(n * 10) / 10 });
+      nuevaLista.sort(function (a, b) { return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0; });
+      var docNuevo = { unidad: 'kg', registros: nuevaLista };
+      ctx.almacen.guardarPesoCorporal(docNuevo).then(function () {
+        ctx.estado.pesoCorporal = docNuevo;
+        ctx.avisar('Peso corporal registrado (' + C.conComa(Math.round(n * 10) / 10) + ' kg).');
+      }, function () { ctx.avisar('No se pudo guardar. Intenta de nuevo.', 'error'); });
+    });
+    el.appendChild(h('section', { class: 'bloque', id: 'ajustes-peso-corporal' },
+      h('div', { class: 'etiqueta-cabeza', style: 'margin-bottom:0.5rem' },
+        h('h2', { class: 'subtitulo', text: 'Peso corporal' }),
+        ui.boton('Ver gráfica →', 'texto', function () { ctx.navegar('progreso'); })),
+      campoPesoHoy.el, guardarPesoHoy));
 
     // ---------- barra ----------
     var aj = ctx.estado.ajustes;
@@ -2491,10 +2805,11 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
           var reemplazar = ui.boton('Reemplazar mis datos', 'peligro', function () {
             reemplazar.disabled = true;
             ctx.almacen.importarTodo(r.docs).then(function () {
-              return Promise.all([ctx.almacen.leerRutina(), ctx.almacen.leerAjustes()]);
+              return Promise.all([ctx.almacen.leerRutina(), ctx.almacen.leerAjustes(), ctx.almacen.leerPesoCorporal()]);
             }).then(function (x) {
               ctx.estado.rutina = x[0] || NT.rutina.rutinaInicial();
               ctx.estado.ajustes = Object.assign({}, NT.app.AJUSTES_INICIALES, x[1]);
+              ctx.estado.pesoCorporal = x[2] || { unidad: 'kg', registros: [] };
               ctx.estado.fecha = ctx.hoy();
               ctx.avisar('Copia importada.');
               ctx.navegar('hoy');
@@ -2622,14 +2937,26 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) { /* opcional */ }
     return NT.dbLocal.crearDbLocal(root.indexedDB, NOMBRE_BD).then(function (db) {
       var almacen = NT.almacen.crearAlmacen(db, 'local');
-      return Promise.all([almacen.leerRutina(), almacen.leerAjustes(), almacen.leerDispositivo()]).then(function (r) {
+      // Autorreparar IDs de ejercicios heredados (ej. Fondos vs Bench press inclinado, Dominadas vs Jalón, Aperturas vs Fondos)
+      return almacen.exportarTodo().then(function (todos) {
+        var rep = NT.respaldo.repararIdsDocs(todos);
+        if (!rep.cambio) return null;
+        return almacen.importarTodo(rep.docs);
+      }).then(function () {
+        return Promise.all([almacen.leerRutina(), almacen.leerAjustes(), almacen.leerDispositivo(), almacen.leerPesoCorporal()]);
+      }).then(function (r) {
         var rutina = r[0], pasos = [];
         if (!rutina) { rutina = NT.rutina.rutinaInicial(); pasos.push(almacen.guardarRutina(rutina)); }
         if (!r[2].primerUso) pasos.push(almacen.guardarDispositivo({ primerUso: C.hoyLocal() }));
         return Promise.all(pasos).then(function () {
           ctx = {
             almacen: almacen,
-            estado: { rutina: rutina, ajustes: Object.assign({}, AJUSTES_INICIALES, r[1]), fecha: C.hoyLocal() },
+            estado: {
+              rutina: rutina,
+              ajustes: Object.assign({}, AJUSTES_INICIALES, r[1]),
+              pesoCorporal: r[3] || { unidad: 'kg', registros: [] },
+              fecha: C.hoyLocal()
+            },
             navegar: navegar, avisar: avisar,
             hoy: function () { return C.hoyLocal(); }
           };
@@ -2646,7 +2973,7 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
   NT.app = { iniciar: iniciar, AJUSTES_INICIALES: AJUSTES_INICIALES, NOMBRE_BD: NOMBRE_BD };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
-NT.version = "2026-12-10 (v2-cronografo)";
+NT.version = "2026-12-10 (v2.1-cronografo)";
 if (typeof document !== 'undefined' && typeof document.getElementById === 'function') NT.app.iniciar();
 
 </script>
