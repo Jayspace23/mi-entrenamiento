@@ -5,43 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi entrenamiento</title>
 <meta name="description" content="Registro personal de entrenamiento: rutina, series, descansos y progreso.">
-<meta name="theme-color" content="#0B0D0E">
+<meta name="theme-color" content="#F5F2EB">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Entreno">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-@font-face { font-family: "Chakra Petch"; src: url("chakra-petch-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
-@font-face { font-family: "Chakra Petch"; src: url("chakra-petch-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
-@font-face { font-family: "Chakra Petch"; src: url("chakra-petch-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("space-grotesk-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("space-grotesk-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("space-grotesk-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: "DM Mono"; src: url("dm-mono-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "DM Mono"; src: url("dm-mono-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
 
 :root {
-  --fondo: #0B0D0E;
-  --papel: #15191C;
-  --papel-2: #1C2226;
-  --pista: #20272C;
-  --tinta: #FFFFFF;
-  --tinta-2: #93A0AA;
-  --regla: #3A464F;
-  --regla-fina: #283036;
-  --volt: #D4FF2A;
-  --volt-tinta: #0B0D0E;
-  --volt-suave: rgba(212, 255, 42, 0.11);
-  --carb: #FFB020;
-  --ambar: #FFB020;
-  --ambar-suave: rgba(255, 176, 32, 0.13);
-  --bien: #36E58C;
-  --bien-suave: rgba(54, 229, 140, 0.12);
-  --mal: #FF5252;
-  --mal-suave: rgba(255, 82, 82, 0.12);
-  --fuente: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
-  --mono: "DM Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-  color-scheme: dark;
+  --fondo: #F5F2EB;
+  --papel: #FFFFFF;
+  --papel-2: #EDE8DC;
+  --pista: #E3DDD0;
+  --tinta: #161614;
+  --tinta-2: #5D5A52;
+  --regla: #161614;
+  --regla-fina: #D9D2C5;
+  --volt: #D9381E;
+  --volt-tinta: #FFFFFF;
+  --volt-suave: rgba(217, 56, 30, 0.08);
+  --carb: #B56900;
+  --ambar: #B56900;
+  --ambar-suave: rgba(181, 105, 0, 0.11);
+  --bien: #1B6B46;
+  --bien-suave: rgba(27, 107, 70, 0.10);
+  --mal: #B91C1C;
+  --mal-suave: rgba(185, 28, 28, 0.09);
+  --fuente: "Space Grotesk", "Segoe UI", sans-serif;
+  --mono: "DM Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -53,77 +53,76 @@ body {
   margin: 0;
   min-height: 100%;
   background: var(--fondo);
-  background-image: linear-gradient(to right, rgba(40, 48, 54, 0.22) 1px, transparent 1px),
-                    linear-gradient(to bottom, rgba(40, 48, 54, 0.22) 1px, transparent 1px);
-  background-size: 24px 24px;
   color: var(--tinta);
   font-family: var(--fuente);
   font-size: 1rem;
-  line-height: 1.45;
+  line-height: 1.5;
   font-variant-numeric: tabular-nums;
-  -webkit-tap-highlight-color: rgba(212, 255, 42, 0.15);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: rgba(217, 56, 30, 0.14);
 }
 [hidden] { display: none !important; }
 h1, h2, h3, p { margin: 0; }
-button, input, select, textarea { font: inherit; color: inherit; border-radius: 0; }
+button, input, select, textarea { font: inherit; color: inherit; border-radius: 3px; }
 :focus-visible { outline: 2px solid var(--volt); outline-offset: 2px; }
 
 /* ---------- estructura y navegación ---------- */
 .vista {
-  max-width: 39rem;
+  max-width: 40rem;
   margin: 0 auto;
-  padding: 0.9rem 0.85rem 6.75rem;
+  padding: 1.15rem 1rem 6.75rem;
   outline: none;
 }
 .nav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
   display: grid; grid-template-columns: repeat(4, 1fr);
-  background: #0E1214;
-  border-top: 2px solid var(--regla-fina);
+  background: var(--papel);
+  border-top: 1.5px solid var(--regla);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 .nav-marca { display: none; }
 .nav a {
   position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  min-height: 3.45rem;
+  min-height: 3.5rem;
   text-align: center; text-decoration: none; color: var(--tinta-2);
-  padding: 0.45rem 0.2rem;
-  font-weight: 600; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase;
-  border-right: 1px solid var(--regla-fina);
+  padding: 0.45rem 0.25rem;
+  font-weight: 600; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase;
   border-top: 3px solid transparent;
-  margin-top: -2px;
+  margin-top: -1.5px;
+  transition: color 0.14s ease, background 0.14s ease;
 }
-.nav a:last-child { border-right: 0; }
 .nav a::before {
   content: attr(data-num);
   font-family: var(--mono);
-  font-size: 0.64rem;
+  font-size: 0.65rem;
   letter-spacing: 0.04em;
-  opacity: 0.6;
+  opacity: 0.55;
   line-height: 1;
-  margin-bottom: 0.15rem;
+  margin-bottom: 0.16rem;
 }
-.nav a:hover { background: var(--papel); color: var(--tinta); }
+.nav a:hover { background: var(--fondo); color: var(--tinta); }
 .nav a[aria-current="page"] {
   color: var(--volt);
-  background: var(--papel);
+  background: var(--fondo);
   border-top-color: var(--volt);
+  font-weight: 700;
 }
 .nav a[aria-current="page"]::before { opacity: 1; color: var(--volt); }
 
 @media (min-width: 56rem) {
   .nav {
-    top: 0; right: auto; bottom: 0; width: 13.5rem;
+    top: 0; right: auto; bottom: 0; width: 14.5rem;
     display: flex; flex-direction: column;
-    border-top: 0; border-right: 2px solid var(--regla-fina);
-    padding: calc(1.25rem + env(safe-area-inset-top, 0px)) 0 1rem;
+    background: #EFECE3;
+    border-top: 0; border-right: 1.5px solid var(--regla-fina);
+    padding: calc(1.75rem + env(safe-area-inset-top, 0px)) 0 1.5rem;
   }
   .nav-marca {
     display: block;
-    padding: 0 1.15rem 1.1rem;
-    margin-bottom: 0.65rem;
-    border-bottom: 1px solid var(--regla-fina);
+    padding: 0 1.35rem 1.35rem;
+    margin-bottom: 0.85rem;
+    border-bottom: 2px solid var(--regla);
   }
   .nav-marca-kicker {
     display: block;
@@ -132,44 +131,45 @@ button, input, select, textarea { font: inherit; color: inherit; border-radius: 
     letter-spacing: 0.12em;
     color: var(--volt);
     text-transform: uppercase;
+    font-weight: 500;
   }
   .nav-marca-titulo {
     display: block;
-    font-size: 1.15rem;
+    font-size: 1.2rem;
     font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    margin-top: 0.15rem;
+    letter-spacing: -0.02em;
+    color: var(--tinta);
+    margin-top: 0.2rem;
   }
   .nav a {
-    flex-direction: row; justify-content: flex-start; gap: 0.65rem;
-    min-height: 3rem;
-    padding: 0.65rem 1.15rem;
-    margin: 0 -2px 0 0;
-    border-top: 0; border-right: 4px solid transparent;
+    flex-direction: row; justify-content: flex-start; gap: 0.7rem;
+    min-height: 3.1rem;
+    padding: 0.65rem 1.35rem;
+    margin: 0;
+    border-top: 0; border-left: 3.5px solid transparent;
     border-bottom: 1px solid var(--regla-fina);
-    font-size: 0.95rem;
+    font-size: 0.9rem;
   }
   .nav a::before { margin-bottom: 0; font-size: 0.75rem; }
-  .nav a[aria-current="page"] { border-top-color: transparent; border-right-color: var(--volt); }
-  .vista { max-width: 46rem; padding: 1.75rem 1.75rem 4rem; }
-  body.con-nav .vista { margin-left: max(15rem, calc(50% - 21rem)); }
+  .nav a[aria-current="page"] { border-top-color: transparent; border-left-color: var(--volt); background: var(--fondo); }
+  .vista { max-width: 46rem; padding: 2rem 2rem 4.5rem; }
+  body.con-nav .vista { margin-left: max(16rem, calc(50% - 21.5rem)); }
 }
 
-/* ---------- tipografía ---------- */
+/* ---------- tipografía editorial ---------- */
 .titulo {
-  font-size: 2rem; line-height: 1.05; font-weight: 700;
-  letter-spacing: 0.03em; text-transform: uppercase;
+  font-size: 2.15rem; line-height: 1.05; font-weight: 700;
+  letter-spacing: -0.03em; color: var(--tinta);
 }
 .subtitulo {
   font-size: 1.18rem; line-height: 1.2; font-weight: 700;
-  letter-spacing: 0.02em; text-transform: uppercase;
+  letter-spacing: -0.015em; color: var(--tinta);
 }
 .rotulo-tec {
   font-family: var(--mono);
   font-size: 0.7rem;
   font-weight: 500;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--tinta-2);
 }
@@ -179,38 +179,38 @@ button, input, select, textarea { font: inherit; color: inherit; border-radius: 
 .nota { color: var(--tinta-2); font-size: 0.88rem; }
 .fuerte { font-weight: 700; }
 
-/* ---------- paneles y tablero cronógrafo ---------- */
+/* ---------- paneles editoriales ---------- */
 .etiqueta, .bloque {
   background: var(--papel);
   border: 1px solid var(--regla-fina);
-  padding: 0.9rem;
-  margin-bottom: 1.15rem;
+  padding: 1.05rem;
+  margin-bottom: 1.25rem;
   position: relative;
 }
-.etiqueta { border-top: 3px solid var(--volt); }
-.bloque.atencion { border-left: 4px solid var(--ambar); background: #171B1E; }
+.etiqueta { border-top: 3px solid var(--regla); }
+.bloque.atencion { border-left: 4px solid var(--ambar); background: #FBF8F1; }
 .etiqueta-cabeza { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
-.regla { border: 0; border-top: 1px solid var(--regla-fina); margin: 0.7rem 0; }
-.regla-gruesa { border: 0; border-top: 2px solid var(--regla); margin: 0.85rem 0; }
+.regla { border: 0; border-top: 1px solid var(--regla-fina); margin: 0.75rem 0; }
+.regla-gruesa { border: 0; border-top: 2px solid var(--regla); margin: 0.9rem 0; }
 
 .fila { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
 .fila > :first-child { min-width: 0; }
 .fila-valor { white-space: nowrap; text-align: right; }
-.barra { height: 8px; background: #0B0D0E; border: 1px solid var(--regla-fina); margin-top: 0.35rem; }
+.barra { height: 7px; background: var(--pista); margin-top: 0.4rem; overflow: hidden; }
 .barra > span { display: block; height: 100%; background: var(--volt); width: 0; }
 
-/* Tablero de 3 celdas en #hoy */
+/* Tablero editorial en #hoy */
 .tablero {
   background: var(--papel);
   border: 1px solid var(--regla-fina);
-  border-top: 3px solid var(--volt);
-  margin-bottom: 1.15rem;
+  border-top: 4px solid var(--regla);
+  margin-bottom: 1.35rem;
 }
 .tablero.en-pausa { border-top-color: var(--ambar); }
 .tablero.finalizada { border-top-color: var(--bien); }
 .tablero-celdas {
   display: grid;
-  grid-template-columns: 1.2fr 1fr 0.85fr;
+  grid-template-columns: 1.25fr 1fr 0.85fr;
   border-bottom: 1px solid var(--regla-fina);
 }
 @media (max-width: 30rem) {
@@ -218,34 +218,34 @@ button, input, select, textarea { font: inherit; color: inherit; border-radius: 
   .tablero-celda.celda-rutina { grid-column: 1 / -1; border-right: 0; border-bottom: 1px solid var(--regla-fina); }
 }
 .tablero-celda {
-  padding: 0.7rem 0.8rem;
+  padding: 0.85rem 0.95rem;
   border-right: 1px solid var(--regla-fina);
-  display: flex; flex-direction: column; justify-content: space-between; gap: 0.3rem;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 0.35rem;
   min-width: 0;
 }
 .tablero-celda:last-child { border-right: 0; }
 .celda-tope { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
 .tablero-valor {
-  font-size: 1.45rem; font-weight: 700; line-height: 1.1;
-  letter-spacing: 0.02em; text-transform: uppercase;
+  font-size: 1.6rem; font-weight: 700; line-height: 1.05;
+  letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
 .tablero-reloj {
   font-family: var(--mono);
-  font-size: 1.5rem; font-weight: 500; line-height: 1.1;
-  letter-spacing: 0.02em;
+  font-size: 1.55rem; font-weight: 500; line-height: 1.1;
+  letter-spacing: -0.02em; color: var(--tinta);
 }
 .tablero.en-pausa .tablero-reloj { color: var(--ambar); }
 .estado-led {
-  display: inline-flex; align-items: center; gap: 0.35rem;
-  font-family: var(--mono); font-size: 0.68rem; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-family: var(--mono); font-size: 0.7rem; font-weight: 500;
   letter-spacing: 0.08em; text-transform: uppercase; color: var(--tinta-2);
 }
 .estado-led::before {
-  content: ""; width: 0.48rem; height: 0.48rem; background: var(--regla); display: inline-block;
+  content: ""; width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--regla-fina); display: inline-block;
 }
 .estado-led.activo { color: var(--volt); }
-.estado-led.activo::before { background: var(--volt); box-shadow: 0 0 6px rgba(212, 255, 42, 0.7); }
+.estado-led.activo::before { background: var(--volt); }
 .estado-led.pausa { color: var(--ambar); }
 .estado-led.pausa::before { background: var(--ambar); }
 .estado-led.fin { color: var(--bien); }
@@ -256,60 +256,60 @@ button, input, select, textarea { font: inherit; color: inherit; border-radius: 
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   gap: 3px;
-  padding: 0.55rem 0.8rem;
-  background: #0F1315;
+  padding: 0.55rem 0.95rem;
+  background: var(--fondo);
   border-bottom: 1px solid var(--regla-fina);
 }
 .segmentos i {
   display: block;
-  height: 7px;
+  height: 6px;
   background: var(--pista);
 }
 .segmentos i.lleno { background: var(--volt); }
 .tablero.en-pausa .segmentos i.lleno { background: var(--ambar); }
 .tablero.finalizada .segmentos i.lleno { background: var(--bien); }
 .tablero-pie {
-  padding: 0.65rem 0.8rem;
+  padding: 0.75rem 0.95rem;
   display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
 }
 
 /* ---------- barra de fecha ---------- */
 .fecha-barra {
   display: flex; align-items: stretch;
-  background: var(--papel);
-  border: 1px solid var(--regla-fina);
-  margin-bottom: 0.85rem;
+  background: transparent;
+  border-top: 1px solid var(--regla-fina);
+  border-bottom: 1.5px solid var(--regla);
+  margin-bottom: 1rem;
 }
 .fecha-barra .boton.cuadrado { border: 0; min-height: 2.85rem; min-width: 2.9rem; background: transparent; color: var(--tinta); }
 .fecha-barra .boton.cuadrado:hover { background: var(--papel-2); color: var(--volt); }
 .fecha-barra .fecha-centro {
   flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.6rem; flex-wrap: wrap;
   padding: 0.35rem 0.5rem;
-  border-left: 1px solid var(--regla-fina);
-  border-right: 1px solid var(--regla-fina);
 }
 .fecha-barra .fecha-texto {
-  font-weight: 600; font-size: 0.92rem; letter-spacing: 0.03em; text-transform: uppercase; text-align: center;
+  font-weight: 700; font-size: 0.95rem; letter-spacing: -0.01em; text-align: center;
 }
+.fecha-barra .fecha-texto::first-letter { text-transform: uppercase; }
 
 /* ---------- listas y secciones ---------- */
 .comida {
   background: var(--papel);
   border: 1px solid var(--regla-fina);
-  padding: 0.85rem;
-  margin-bottom: 1.1rem;
+  padding: 1rem;
+  margin-bottom: 1.2rem;
 }
 .comida-cabeza {
-  border-bottom: 1px solid var(--regla-fina);
-  padding-bottom: 0.5rem;
-  margin-bottom: 0.35rem;
+  border-bottom: 1.5px solid var(--regla);
+  padding-bottom: 0.55rem;
+  margin-bottom: 0.4rem;
 }
 .lista { list-style: none; margin: 0; padding: 0; }
 .entrada {
   display: block; width: 100%; text-align: left; background: none; border: 0;
-  border-bottom: 1px solid var(--regla-fina); padding: 0.7rem 0.35rem; cursor: pointer;
+  border-bottom: 1px solid var(--regla-fina); padding: 0.72rem 0.35rem; cursor: pointer;
 }
-.entrada:hover { background: var(--papel-2); }
+.entrada:hover { background: var(--fondo); }
 .entrada-nombre { font-weight: 600; font-size: 1rem; overflow-wrap: anywhere; }
 .entrada-detalle {
   color: var(--tinta-2); font-family: var(--mono); font-size: 0.8rem;
@@ -317,42 +317,43 @@ button, input, select, textarea { font: inherit; color: inherit; border-radius: 
 }
 .marca {
   display: inline-block; font-family: var(--mono); font-size: 0.68rem; font-weight: 500;
-  letter-spacing: 0.06em; text-transform: uppercase;
-  padding: 0.08rem 0.4rem; border: 1px solid currentColor; vertical-align: middle;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 0.1rem 0.42rem; border: 1px solid currentColor; vertical-align: middle;
 }
 .marca.estimado { color: var(--ambar); background: var(--ambar-suave); }
 .marca.verificado { color: var(--bien); background: var(--bien-suave); }
 .marca.volt { color: var(--volt); background: var(--volt-suave); }
 .vacio {
   color: var(--tinta-2);
-  padding: 1.1rem 0.85rem;
-  border: 1px dashed var(--regla);
-  background: rgba(11, 13, 14, 0.45);
+  padding: 1.15rem 0.9rem;
+  border: 1px dashed var(--regla-fina);
+  background: var(--fondo);
   font-family: var(--mono);
   font-size: 0.84rem;
   text-align: center;
-  margin: 0.4rem 0;
+  margin: 0.45rem 0;
 }
 
 /* ---------- botones ---------- */
 .boton {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
-  min-height: 2.85rem; padding: 0.55rem 1rem; cursor: pointer;
-  background: var(--volt); color: var(--volt-tinta); border: 1px solid var(--volt);
-  font-weight: 700; font-size: 0.9rem; letter-spacing: 0.06em; text-transform: uppercase;
-  border-radius: 0; text-decoration: none;
+  min-height: 2.9rem; padding: 0.55rem 1.05rem; cursor: pointer;
+  background: var(--volt); color: var(--volt-tinta); border: 1.5px solid var(--volt);
+  font-weight: 700; font-size: 0.88rem; letter-spacing: 0.04em; text-transform: uppercase;
+  border-radius: 3px; text-decoration: none;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.08s ease;
 }
-.boton:hover:not(:disabled) { filter: brightness(1.06); }
+.boton:hover:not(:disabled) { filter: brightness(0.94); }
 .boton:active:not(:disabled) { transform: translateY(1px); }
 .boton.secundario {
-  background: var(--papel-2); color: var(--tinta); border-color: var(--regla);
+  background: var(--papel); color: var(--tinta); border-color: var(--regla);
 }
-.boton.secundario:hover:not(:disabled) { border-color: var(--volt); color: var(--volt); }
+.boton.secundario:hover:not(:disabled) { background: var(--papel-2); border-color: var(--volt); color: var(--volt); }
 .boton.ambar {
   background: var(--ambar-suave); color: var(--ambar); border-color: var(--ambar);
 }
 .boton.compacto {
-  min-height: 1.95rem; padding: 0.2rem 0.55rem; font-size: 0.74rem; letter-spacing: 0.08em;
+  min-height: 2rem; padding: 0.22rem 0.6rem; font-size: 0.74rem; letter-spacing: 0.06em;
 }
 .boton.texto {
   background: transparent; color: var(--volt); border-color: transparent;
@@ -362,30 +363,31 @@ button, input, select, textarea { font: inherit; color: inherit; border-radius: 
 .boton.peligro {
   background: var(--mal-suave); color: var(--mal); border-color: var(--mal);
 }
-.boton.cuadrado { min-width: 2.9rem; min-height: 2.9rem; padding: 0.35rem; font-size: 1.3rem; font-family: var(--mono); }
+.boton.cuadrado { min-width: 2.95rem; min-height: 2.95rem; padding: 0.35rem; font-size: 1.3rem; font-family: var(--mono); }
 .boton:disabled { opacity: 0.38; cursor: default; }
-.boton.ancho { width: 100%; min-height: 3.1rem; }
-.acciones { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.85rem; }
+.boton.ancho { width: 100%; min-height: 3.2rem; font-size: 0.95rem; }
+.acciones { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.9rem; }
 .acciones .crece { flex: 1; }
 
 /* ---------- formularios e interruptores ---------- */
-.campo { display: block; margin-bottom: 0.85rem; }
+.campo { display: block; margin-bottom: 0.9rem; }
 .campo > label, .campo > .campo-etiqueta {
-  display: block; font-weight: 600; font-size: 0.82rem;
+  display: block; font-weight: 600; font-size: 0.78rem;
   letter-spacing: 0.06em; text-transform: uppercase; color: var(--tinta-2);
   margin-bottom: 0.3rem;
 }
 .campo-caja { display: flex; align-items: stretch; }
 .campo-caja > input, .campo-caja > select, .campo-caja > textarea { min-width: 0; flex: 1; }
 .campo input[type="text"], .campo input[type="password"], .campo input[type="date"], .campo select, .campo textarea {
-  width: 100%; min-height: 2.85rem; padding: 0.5rem 0.7rem;
-  background: #0D1012; color: var(--tinta); border: 1px solid var(--regla); border-radius: 0;
+  width: 100%; min-height: 2.9rem; padding: 0.5rem 0.75rem;
+  background: var(--papel); color: var(--tinta); border: 1.5px solid var(--regla-fina); border-radius: 3px;
 }
+.campo input:focus, .campo select:focus, .campo textarea:focus { border-color: var(--regla); outline: none; }
 .campo input[inputmode="decimal"], .campo input[inputmode="numeric"] { font-family: var(--mono); }
 .campo textarea { min-height: 5.5rem; resize: vertical; }
 .campo-sufijo {
-  display: flex; align-items: center; padding: 0 0.7rem;
-  border: 1px solid var(--regla); border-left: 0;
+  display: flex; align-items: center; padding: 0 0.75rem;
+  border: 1.5px solid var(--regla-fina); border-left: 0;
   background: var(--papel-2); color: var(--tinta-2);
   font-family: var(--mono); font-size: 0.82rem; white-space: nowrap;
 }
@@ -402,9 +404,9 @@ button, input, select, textarea { font: inherit; color: inherit; border-radius: 
 }
 .casilla input[type="checkbox"] {
   appearance: none; -webkit-appearance: none;
-  width: 1.35rem; height: 1.35rem; margin: 0.05rem 0 0; flex: none;
-  background: #0B0D0E; border: 1.5px solid var(--regla);
-  display: grid; place-content: center; cursor: pointer;
+  width: 1.35rem; height: 1.35rem; margin: 0.08rem 0 0; flex: none;
+  background: var(--papel); border: 1.5px solid var(--regla);
+  display: grid; place-content: center; cursor: pointer; border-radius: 2px;
 }
 .casilla input[type="checkbox"]::before {
   content: ""; width: 0.72rem; height: 0.72rem;
@@ -417,24 +419,24 @@ button, input, select, textarea { font: inherit; color: inherit; border-radius: 
 /* ---------- hoja modal (diálogo) ---------- */
 dialog.hoja {
   width: min(34rem, 100%); max-width: 100%; max-height: min(92dvh, 100%); margin: auto auto 0;
-  padding: 0; border: 1px solid var(--regla); border-top: 3px solid var(--volt); border-bottom: 0;
-  background: var(--papel); color: var(--tinta);
+  padding: 0; border: 1.5px solid var(--regla); border-top: 4px solid var(--volt); border-bottom: 0;
+  background: var(--fondo); color: var(--tinta);
   overflow: auto;
 }
-dialog.hoja::backdrop { background: rgba(4, 6, 7, 0.78); }
-@media (min-width: 40rem) { dialog.hoja { margin: auto; border-bottom: 1px solid var(--regla); } }
+dialog.hoja::backdrop { background: rgba(22, 22, 20, 0.55); }
+@media (min-width: 40rem) { dialog.hoja { margin: auto; border-bottom: 1.5px solid var(--regla); } }
 .hoja-cabeza {
   display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-  position: sticky; top: 0; background: #101417;
-  padding: 0.75rem 1rem; border-bottom: 1px solid var(--regla-fina); z-index: 1;
+  position: sticky; top: 0; background: var(--papel);
+  padding: 0.85rem 1.05rem; border-bottom: 1.5px solid var(--regla-fina); z-index: 1;
 }
-.hoja-cuerpo { padding: 1rem 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px)); }
+.hoja-cuerpo { padding: 1.05rem 1.05rem calc(1.35rem + env(safe-area-inset-bottom, 0px)); }
 
 /* ---------- tablas, gráficas y avisos ---------- */
 .tabla-ancha { overflow-x: auto; margin-top: 0.65rem; }
 table.tabla { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 table.tabla th, table.tabla td {
-  text-align: right; padding: 0.5rem 0.4rem;
+  text-align: right; padding: 0.52rem 0.4rem;
   border-bottom: 1px solid var(--regla-fina); white-space: nowrap;
 }
 table.tabla th:first-child, table.tabla td:first-child { text-align: left; }
@@ -445,12 +447,12 @@ table.tabla thead th {
 }
 .grafica {
   display: block; width: 100%; height: auto;
-  background: #0D1012; border: 1px solid var(--regla-fina);
-  margin: 0.45rem 0;
+  background: var(--fondo); border: 1px solid var(--regla-fina);
+  margin: 0.5rem 0;
 }
 .grafica .eje { stroke: var(--regla-fina); stroke-width: 1; stroke-dasharray: 3 3; }
-.grafica .linea { fill: none; stroke: var(--volt); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
-.grafica .punto { fill: #0B0D0E; stroke: var(--volt); stroke-width: 2; }
+.grafica .linea { fill: none; stroke: var(--volt); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.grafica .punto { fill: var(--papel); stroke: var(--volt); stroke-width: 2.2; }
 .grafica text { fill: var(--tinta-2); font-size: 11px; font-family: var(--mono); }
 
 .centro { text-align: center; padding: 3.5rem 0.75rem; }
@@ -458,17 +460,17 @@ table.tabla thead th {
 .centro p { max-width: 26rem; margin: 0 auto 1rem; color: var(--tinta-2); }
 
 .avisos {
-  position: fixed; left: 0; right: 0; bottom: calc(4.3rem + env(safe-area-inset-bottom, 0px)); z-index: 25;
+  position: fixed; left: 0; right: 0; bottom: calc(4.4rem + env(safe-area-inset-bottom, 0px)); z-index: 25;
   display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
   padding: 0 1rem; pointer-events: none;
 }
 .aviso {
-  background: #0E1214; color: var(--tinta);
-  border: 1px solid var(--volt); border-left: 4px solid var(--volt);
-  padding: 0.65rem 0.95rem; font-weight: 600; font-size: 0.9rem; max-width: 30rem;
+  background: var(--tinta); color: var(--fondo);
+  border-left: 4px solid var(--volt);
+  padding: 0.65rem 1rem; font-weight: 600; font-size: 0.9rem; max-width: 30rem;
 }
-.aviso-error { border-color: var(--mal); border-left-color: var(--mal); color: #FFD7D7; }
-.separado { margin-top: 1.5rem; }
+.aviso-error { background: var(--mal); color: #FFFFFF; border-left-color: #FFFFFF; }
+.separado { margin-top: 1.65rem; }
 .espacio { margin-bottom: 0.75rem; }
 @media (prefers-reduced-motion: no-preference) {
   .barra > span, .temporizador-progreso > span { transition: width 0.22s linear; }
@@ -478,107 +480,107 @@ table.tabla thead th {
 .enlace { color: var(--volt); font-weight: 600; text-underline-offset: 0.2em; }
 .estado-ok { color: var(--bien); font-weight: 700; }
 
-/* ================= módulos de entrenamiento ================= */
+/* ================= módulos de entrenamiento (fichas de cuaderno) ================= */
 .ejercicio {
   background: var(--papel);
   border: 1px solid var(--regla-fina);
-  margin-bottom: 1rem;
-  padding: 0.85rem;
+  border-top: 2px solid var(--regla);
+  margin-bottom: 1.15rem;
+  padding: 1rem;
 }
-.ejercicio.completado { border-left: 3px solid var(--bien); }
+.ejercicio.completado { border-top-color: var(--bien); border-left: 4px solid var(--bien); }
 .ejercicio-cabeza {
   display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem;
-  padding-bottom: 0.45rem; border-bottom: 1px solid var(--regla-fina);
+  padding-bottom: 0.55rem; border-bottom: 1px solid var(--regla-fina);
 }
 .ejercicio-meta {
   font-family: var(--mono); font-size: 0.84rem; font-weight: 500;
-  color: var(--volt); background: var(--volt-suave);
-  border: 1px solid rgba(212, 255, 42, 0.3);
-  padding: 0.1rem 0.45rem; white-space: nowrap;
+  color: var(--tinta); background: var(--fondo);
+  border: 1px solid var(--regla-fina);
+  padding: 0.12rem 0.5rem; white-space: nowrap;
 }
 .ejercicio .ultima {
-  margin-top: 0.45rem;
+  margin-top: 0.55rem;
   font-family: var(--mono); font-size: 0.78rem; color: var(--tinta-2);
 }
 .sugerencia {
   font-weight: 600; font-size: 0.88rem;
-  margin: 0.45rem 0 0.6rem;
-  padding: 0.42rem 0.65rem;
-  background: #101417;
-  border: 1px solid var(--regla-fina);
-  border-left: 4px solid var(--volt);
+  margin: 0.5rem 0 0.7rem;
+  padding: 0.48rem 0.7rem;
+  background: var(--fondo);
+  border-left: 3.5px solid var(--volt);
+  color: var(--tinta);
 }
-.sugerencia.sug-subir { border-left-color: var(--bien); background: rgba(54, 229, 140, 0.07); }
-.sugerencia.sug-tope { border-left-color: var(--ambar); background: rgba(255, 176, 32, 0.07); }
-.sugerencia.sug-primera { border-left-color: var(--regla); font-weight: 500; color: var(--tinta-2); }
+.sugerencia.sug-subir { border-left-color: var(--bien); background: var(--bien-suave); color: var(--bien); }
+.sugerencia.sug-tope { border-left-color: var(--ambar); background: var(--ambar-suave); color: var(--ambar); }
+.sugerencia.sug-primera { border-left-color: var(--regla-fina); font-weight: 500; color: var(--tinta-2); }
 
 .series { list-style: none; margin: 0; padding: 0; }
 .serie {
-  display: flex; align-items: center; gap: 0.7rem; width: 100%; min-height: 2.85rem;
-  padding: 0.45rem 0.35rem; border: 0; border-bottom: 1px solid var(--regla-fina);
+  display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 2.9rem;
+  padding: 0.48rem 0.35rem; border: 0; border-bottom: 1px solid var(--regla-fina);
   background: none; text-align: left;
 }
 button.serie { cursor: pointer; }
-button.serie:hover { background: var(--papel-2); }
+button.serie:hover { background: var(--fondo); }
 .serie-num {
-  flex: none; width: 1.85rem; height: 1.85rem;
+  flex: none; width: 1.9rem; height: 1.9rem;
   display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--regla); font-family: var(--mono); font-size: 0.82rem; font-weight: 500;
+  border: 1.5px solid var(--regla-fina); font-family: var(--mono); font-size: 0.82rem; font-weight: 500;
 }
-.serie.hecha .serie-num { background: var(--volt); color: var(--volt-tinta); border-color: var(--volt); font-weight: 500; }
+.serie.hecha .serie-num { background: var(--tinta); color: var(--fondo); border-color: var(--tinta); font-weight: 500; }
 .serie.pendiente .serie-num { border-color: var(--regla-fina); color: var(--tinta-2); }
 .serie-valor { flex: 1; font-weight: 500; font-size: 1.02rem; }
 .serie-activa {
-  border: 1px solid var(--regla);
-  border-top: 2px solid var(--volt);
-  background: #101417;
-  padding: 0.75rem;
-  margin: 0.55rem 0;
+  border: 1.5px solid var(--regla);
+  background: var(--fondo);
+  padding: 0.85rem;
+  margin: 0.65rem 0;
 }
 .serie-activa-tope {
   display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
-  margin-bottom: 0.55rem;
+  margin-bottom: 0.65rem;
 }
 .pildora-barra {
   display: inline-flex; align-items: center; gap: 0.35rem;
   min-height: 2.15rem; padding: 0.25rem 0.65rem;
   background: var(--papel); color: var(--tinta-2);
-  border: 1px solid var(--regla);
+  border: 1.5px solid var(--regla-fina);
   font-family: var(--mono); font-size: 0.74rem; font-weight: 500;
-  letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+  letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer;
 }
 .pildora-barra::before {
-  content: ""; width: 0.45rem; height: 0.45rem; border: 1px solid currentColor; display: inline-block;
+  content: ""; width: 0.45rem; height: 0.45rem; border: 1.5px solid currentColor; display: inline-block;
 }
 .pildora-barra[aria-pressed="true"] {
-  background: var(--volt-suave); color: var(--volt); border-color: var(--volt);
+  background: var(--volt); color: var(--volt-tinta); border-color: var(--volt);
 }
-.pildora-barra[aria-pressed="true"]::before { background: var(--volt); border-color: var(--volt); }
+.pildora-barra[aria-pressed="true"]::before { background: var(--volt-tinta); border-color: var(--volt-tinta); }
 
-.editor-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin: 0 0 0.75rem; }
+.editor-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin: 0 0 0.8rem; }
 @media (max-width: 23.5rem) { .editor-campos { grid-template-columns: 1fr; } }
 .contador label {
   display: block; font-family: var(--mono); font-size: 0.72rem;
   letter-spacing: 0.06em; text-transform: uppercase; color: var(--tinta-2);
-  margin-bottom: 0.28rem;
+  margin-bottom: 0.3rem;
 }
 .contador-caja { display: flex; align-items: stretch; }
 .contador-caja input {
-  flex: 1; min-width: 0; width: 100%; min-height: 3.1rem;
+  flex: 1; min-width: 0; width: 100%; min-height: 3.15rem;
   text-align: center; font-size: 1.2rem; font-weight: 500;
-  background: #0B0D0E; color: var(--tinta);
-  border: 1px solid var(--regla); border-left: 0; border-right: 0; border-radius: 0;
+  background: var(--papel); color: var(--tinta);
+  border: 1.5px solid var(--regla); border-left: 0; border-right: 0; border-radius: 0;
 }
 .contador-caja input.es-barra-sola {
-  color: var(--volt); font-size: 0.92rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--volt); font-size: 0.88rem; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600;
 }
-.contador-caja .boton { min-width: 3.05rem; min-height: 3.1rem; font-size: 1.45rem; padding: 0; }
+.contador-caja .boton { min-width: 3.1rem; min-height: 3.15rem; font-size: 1.45rem; padding: 0; border-radius: 0; }
 
 .calentamiento {
   background: var(--papel);
   border: 1px solid var(--regla-fina);
-  border-left: 3px solid var(--regla);
-  padding: 0.7rem 0.85rem; margin-bottom: 1rem;
+  border-left: 4px solid var(--regla);
+  padding: 0.8rem 0.95rem; margin-bottom: 1.15rem;
 }
 .calentamiento summary {
   cursor: pointer; list-style: none;
@@ -586,18 +588,18 @@ button.serie:hover { background: var(--papel-2); }
 }
 .calentamiento summary::-webkit-details-marker { display: none; }
 .calentamiento summary::after {
-  content: "+"; font-family: var(--mono); font-size: 1.1rem; color: var(--volt);
+  content: "+"; font-family: var(--mono); font-size: 1.15rem; color: var(--volt); font-weight: 500;
 }
-.calentamiento[open] summary { margin-bottom: 0.65rem; padding-bottom: 0.45rem; border-bottom: 1px solid var(--regla-fina); }
+.calentamiento[open] summary { margin-bottom: 0.7rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--regla-fina); }
 .calentamiento[open] summary::after { content: "−"; }
 .calentamiento .casilla:last-child { margin-bottom: 0; }
 
 .separador-casa {
   font-family: var(--mono); font-size: 0.78rem; font-weight: 500;
-  letter-spacing: 0.1em; text-transform: uppercase;
+  letter-spacing: 0.08em; text-transform: uppercase;
   background: var(--ambar-suave); color: var(--ambar);
-  border: 1px solid rgba(255, 176, 32, 0.45); border-left: 4px solid var(--ambar);
-  padding: 0.45rem 0.75rem; margin: 1.15rem 0 0.85rem;
+  border: 1px solid rgba(181, 105, 0, 0.35); border-left: 4px solid var(--ambar);
+  padding: 0.5rem 0.8rem; margin: 1.2rem 0 0.9rem;
 }
 .fila-ejercicio { display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--regla-fina); }
 .fila-ejercicio .entrada { border-bottom: 0; flex: 1; min-width: 0; }
@@ -607,60 +609,63 @@ button.serie:hover { background: var(--papel-2); }
 /* Selector rápido de rutina en modal */
 .opcion-rutina {
   display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-  width: 100%; text-align: left; padding: 0.75rem 0.85rem; margin-bottom: 0.45rem;
-  background: #0F1316; color: var(--tinta); border: 1px solid var(--regla-fina); cursor: pointer;
+  width: 100%; text-align: left; padding: 0.8rem 0.9rem; margin-bottom: 0.5rem;
+  background: var(--papel); color: var(--tinta); border: 1.5px solid var(--regla-fina); cursor: pointer;
 }
 .opcion-rutina:hover { border-color: var(--volt); background: var(--papel-2); }
 .opcion-rutina.activa { border-color: var(--volt); border-left: 4px solid var(--volt); background: var(--volt-suave); }
 
-/* ---------- cronógrafo de descanso fijo sobre la navegación ---------- */
+/* ---------- cronógrafo de descanso en contraste grafito ---------- */
 .temporizador {
-  position: fixed; left: 0; right: 0; bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px)); z-index: 12;
-  background: #0D1113; color: var(--tinta);
-  border-top: 1px solid var(--regla);
+  position: fixed; left: 0; right: 0; bottom: calc(3.55rem + env(safe-area-inset-bottom, 0px)); z-index: 12;
+  background: #161614; color: #F5F2EB;
+  border-top: 2px solid #161614;
 }
 .temporizador-progreso {
-  height: 5px; background: var(--pista); width: 100%;
+  height: 5px; background: #2F2D28; width: 100%;
 }
 .temporizador-progreso > span {
   display: block; height: 100%; width: 100%; background: var(--volt);
 }
 .temporizador-cuerpo {
   display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-  padding: 0.5rem 0.9rem 0.55rem;
+  padding: 0.55rem 0.95rem 0.6rem;
 }
 .temporizador-rotulo {
   font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.09em;
-  text-transform: uppercase; color: var(--volt);
+  text-transform: uppercase; color: #E8C5B8;
 }
-.temporizador-tiempo { font-size: 2.45rem; line-height: 1.05; font-weight: 500; letter-spacing: -0.02em; }
+.temporizador-tiempo { font-size: 2.4rem; line-height: 1.05; font-weight: 500; letter-spacing: -0.02em; color: #FFFFFF; }
 .temporizador-botones { display: flex; gap: 0.45rem; }
-.temporizador .boton { min-height: 2.75rem; padding: 0.45rem 0.8rem; }
-.temporizador.terminado { background: #102419; border-top-color: var(--bien); }
-.temporizador.terminado .temporizador-progreso > span { background: var(--bien); width: 100% !important; }
+.temporizador .boton { min-height: 2.75rem; padding: 0.45rem 0.85rem; }
+.temporizador .boton.secundario { background: #262522; color: #F5F2EB; border-color: #4A4842; }
+.temporizador .boton.secundario:hover { border-color: #F5F2EB; color: #FFFFFF; }
+.temporizador.terminado { background: var(--bien); border-top-color: var(--bien); color: #FFFFFF; }
+.temporizador.terminado .temporizador-progreso > span { background: #FFFFFF; width: 100% !important; }
 .temporizador.terminado .temporizador-rotulo,
-.temporizador.terminado .temporizador-tiempo { color: var(--bien); }
+.temporizador.terminado .temporizador-tiempo { color: #FFFFFF; }
 body.con-temporizador .vista { padding-bottom: 12.2rem; }
-body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom, 0px)); }
+body.con-temporizador .avisos { bottom: calc(9.5rem + env(safe-area-inset-bottom, 0px)); }
 @media (min-width: 56rem) {
-  .temporizador { left: 13.5rem; bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .temporizador { left: 14.5rem; bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
   body.con-temporizador .vista { padding-bottom: 8rem; }
 }
 
 /* ---------- semana y series por grupo en #progreso ---------- */
-.semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin: 0.7rem 0 0.25rem; }
+.semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0.75rem 0 0.3rem; }
 .dia-semana {
-  background: #0F1315; border: 1px solid var(--regla-fina);
-  min-height: 3.7rem; padding: 0.3rem 0.2rem;
+  background: var(--fondo); border: 1px solid var(--regla-fina);
+  min-height: 3.8rem; padding: 0.35rem 0.2rem;
   display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 0.15rem; overflow: hidden;
 }
-.dia-semana.es-hoy { border-color: var(--volt); }
-.dia-semana.hecho { background: var(--volt-suave); color: var(--tinta); border-color: var(--volt); border-top: 3px solid var(--volt); }
+.dia-semana.es-hoy { border: 1.5px solid var(--volt); }
+.dia-semana.hecho { background: var(--tinta); color: var(--fondo); border-color: var(--tinta); border-top: 3px solid var(--volt); }
 .dia-letra { font-family: var(--mono); font-size: 0.76rem; font-weight: 500; color: var(--tinta-2); }
-.dia-semana.hecho .dia-letra, .dia-semana.es-hoy .dia-letra { color: var(--volt); }
+.dia-semana.es-hoy .dia-letra { color: var(--volt); font-weight: 700; }
+.dia-semana.hecho .dia-letra { color: #FFFFFF; }
 .dia-nombre { font-size: 0.66rem; font-weight: 600; line-height: 1.1; text-align: center; text-transform: uppercase; overflow-wrap: anywhere; }
 .dia-semana:not(.hecho) .dia-nombre { color: var(--tinta-2); }
-.grupo-fila { margin-bottom: 0.7rem; }
+.grupo-fila { margin-bottom: 0.75rem; }
 .grupo-fila .barra { position: relative; }
 .grupo-fila .barra.cumplida > span { background: var(--bien); }
 .marca-meta { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--tinta); }
@@ -670,7 +675,7 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
 <body>
 <nav id="nav" class="nav" aria-label="Secciones" hidden>
   <div class="nav-marca">
-    <span class="nav-marca-kicker">Cronógrafo v2</span>
+    <span class="nav-marca-kicker">Cuaderno de campo</span>
     <span class="nav-marca-titulo">Mi entrenamiento</span>
   </div>
   <a href="#hoy" data-ruta="hoy" data-num="01">Hoy</a>
@@ -699,7 +704,7 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
   'use strict';
 
   var PASO_LB = 12.5, MIN_PLACAS = 12.5, MAX_PLACAS = 150, LB_A_KG = 0.45359237;
-  var MANCUERNAS_KG = [6.25, 8, 20];
+  var MANCUERNAS_KG = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
 
   function claveEjercicio(nombre) {
     return String(nombre == null ? '' : nombre).toLowerCase().normalize('NFD')
@@ -974,80 +979,75 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
 (function (root) {
   'use strict';
 
-  // Rutina de partida: PPL + upper + lower, de lunes a viernes, con el equipo descrito por el usuario.
-  // Todo es editable desde la app. `series` es el número de series planeadas.
+  // Rutina PPL × U/L (5 días, frecuencia 2 semanal, cero redundancias en el mismo día).
+  // Mantiene los IDs históricos para conservar las gráficas de progreso en #progreso.
   function ej(id, nombre, grupo, carga, series, repMin, repMax) {
-    var casa = carga === 'mancuernas';
-    return { id: id, nombre: nombre, grupo: grupo, lugar: casa ? 'casa' : 'gimnasio', carga: carga, unidad: casa ? 'kg' : 'lb',
+    var esManc = carga === 'mancuernas';
+    return { id: id, nombre: nombre, grupo: grupo, lugar: 'gimnasio', carga: carga, unidad: esManc ? 'kg' : 'lb',
       series: series, repMin: repMin, repMax: repMax, descanso: 120 };
   }
-  var LATERALES = function () { return ej('laterales', 'Elevaciones laterales', 'Hombros', 'mancuernas', 3, 12, 20); };
   var APROX = function (nombre) {
     return [nombre + ': 10 repeticiones con cerca de la mitad del peso de trabajo', nombre + ': 5 repeticiones con cerca de tres cuartos del peso de trabajo'];
   };
 
   function rutinaInicial() {
     return {
-      version: 1,
+      version: 2,
       dias: [
         { id: 'push', nombre: 'Push', diaSemana: 1,
-          calentamiento: ['Círculos de brazos hacia adelante y hacia atrás, 30 segundos', 'Aperturas de pecho y rotaciones de hombro, 30 segundos', '10 flexiones de brazos suaves'].concat(APROX('Bench press')),
+          calentamiento: ['Círculos de brazos y rotaciones de hombro, 30 segundos', 'Aperturas de pecho sin peso, 30 segundos', '10 flexiones suaves'].concat(APROX('Press inclinado')),
           ejercicios: [
-            ej('bench-plano', 'Bench press plano', 'Pecho', 'placas', 3, 8, 12),
+            ej('bench-inclinado', 'Press inclinado (30°)', 'Pecho', 'placas', 3, 8, 12),
+            ej('bench-plano', 'Chest press en máquina', 'Pecho', 'placas', 3, 8, 12),
             ej('press-militar', 'Press militar', 'Hombros', 'placas', 3, 8, 12),
-            ej('bench-inclinado', 'Bench press inclinado', 'Pecho', 'placas', 3, 8, 12),
-            ej('fondos', 'Fondos', 'Pecho', 'corporal', 3, 8, 15),
-            ej('ext-triceps', 'Extensión de tríceps', 'Tríceps', 'placas', 3, 10, 15),
-            LATERALES()
+            ej('laterales', 'Elevaciones laterales', 'Hombros', 'mancuernas', 3, 12, 20),
+            ej('ext-triceps', 'Extensión de tríceps sobre la cabeza', 'Tríceps', 'placas', 3, 10, 15)
           ] },
         { id: 'pull', nombre: 'Pull', diaSemana: 2,
-          calentamiento: ['Círculos de brazos y rotaciones de hombro, 30 segundos', 'Rotaciones de tronco, 30 segundos', 'Colgado de la barra, subir y bajar los hombros: 2 series de 8', 'Jalón al pecho: 10 repeticiones con poco peso', 'Dominadas: 3 repeticiones fáciles'],
+          calentamiento: ['Círculos de brazos y rotaciones de hombro, 30 segundos', 'Rotaciones de tronco, 30 segundos', 'Colgado de la barra, activación escapular: 2 × 8', 'Jalón al pecho: 10 repeticiones con poco peso'],
           ejercicios: [
-            ej('dominadas', 'Dominadas', 'Espalda', 'corporal', 3, 6, 12),
-            ej('remo-barra', 'Remo con barra', 'Espalda', 'placas', 3, 8, 12),
             ej('jalon', 'Jalón al pecho', 'Espalda', 'placas', 3, 10, 15),
-            ej('remo-polea', 'Remo en polea baja', 'Espalda', 'placas', 3, 10, 15),
+            ej('remo-polea', 'Remo en polea baja / máquina', 'Espalda', 'placas', 3, 8, 12),
+            ej('pajaros', 'Rear delts (máquina o pájaros)', 'Hombros', 'placas', 3, 12, 20),
             ej('curl-predicador', 'Curl predicador', 'Bíceps', 'placas', 3, 10, 15),
-            ej('curl-martillo', 'Curl martillo', 'Bíceps', 'placas', 3, 10, 15),
-            ej('pajaros', 'Pájaros', 'Hombros', 'mancuernas', 3, 12, 20)
+            ej('curl-martillo', 'Curl martillo', 'Bíceps', 'mancuernas', 3, 10, 15)
           ] },
         { id: 'legs', nombre: 'Legs', diaSemana: 3,
-          calentamiento: ['Balanceos de pierna al frente y al lado, 30 segundos por pierna', '10 sentadillas sin peso, bajando lento', '10 bisagras de cadera sin peso'].concat(APROX('Sentadilla')),
+          calentamiento: ['Balanceos de pierna al frente y al lado, 30 s por pierna', '10 sentadillas sin peso, bajando lento', '10 bisagras de cadera sin peso'].concat(APROX('Sentadilla')),
           ejercicios: [
             ej('sentadilla', 'Sentadilla', 'Cuádriceps', 'placas', 3, 8, 12),
             ej('rdl', 'Peso muerto rumano', 'Femorales', 'placas', 3, 8, 12),
-            ej('leg-press', 'Leg press', 'Cuádriceps', 'placas', 3, 10, 15),
-            ej('curl-femoral', 'Curl femoral', 'Femorales', 'placas', 3, 10, 15),
             ej('ext-cuadriceps', 'Extensión de cuádriceps', 'Cuádriceps', 'placas', 3, 12, 15),
-            ej('pantorrillas', 'Elevación de pantorrillas', 'Pantorrillas', 'placas', 4, 10, 15),
-            LATERALES()
+            ej('curl-femoral', 'Curl femoral', 'Femorales', 'placas', 3, 10, 15),
+            ej('aductores', 'Aductores en máquina', 'Aductores', 'placas', 3, 12, 15),
+            ej('pantorrillas', 'Levantamiento de talón', 'Pantorrillas', 'placas', 4, 10, 15)
           ] },
         { id: 'upper', nombre: 'Upper', diaSemana: 4,
-          calentamiento: ['Círculos de brazos hacia adelante y hacia atrás, 30 segundos', 'Rotaciones de hombro y de tronco, 30 segundos', '10 flexiones de brazos suaves'].concat(APROX('Bench press inclinado')),
+          calentamiento: ['Círculos de brazos y rotaciones de hombro, 30 segundos', 'Rotaciones de tronco, 30 segundos', '10 flexiones suaves', 'Dominadas o jalón ligero: 6 repeticiones'],
           ejercicios: [
-            ej('bench-inclinado', 'Bench press inclinado', 'Pecho', 'placas', 3, 8, 12),
-            ej('remo-polea', 'Remo en polea baja', 'Espalda', 'placas', 3, 8, 12),
-            ej('press-militar', 'Press militar', 'Hombros', 'placas', 3, 8, 12),
-            ej('jalon', 'Jalón al pecho', 'Espalda', 'placas', 3, 10, 15),
-            ej('press-frances', 'Press francés', 'Tríceps', 'placas', 3, 10, 15),
-            ej('curl', 'Curl de bíceps', 'Bíceps', 'placas', 3, 10, 15),
-            LATERALES()
+            ej('fondos', 'Fondos', 'Pecho', 'corporal', 3, 8, 15),
+            ej('dominadas', 'Dominadas', 'Espalda', 'corporal', 3, 6, 12),
+            ej('remo-barra', 'Remo con barra o mancuerna', 'Espalda', 'placas', 3, 8, 12),
+            ej('aperturas', 'Aperturas en máquina / mancuernas', 'Pecho', 'mancuernas', 3, 10, 15),
+            ej('laterales', 'Elevaciones laterales', 'Hombros', 'mancuernas', 3, 12, 20),
+            ej('press-frances', 'Extensión de tríceps en polea', 'Tríceps', 'placas', 3, 10, 15),
+            ej('curl', 'Curl inclinado con mancuernas', 'Bíceps', 'mancuernas', 3, 10, 15)
           ] },
         { id: 'lower', nombre: 'Lower', diaSemana: 5,
-          calentamiento: ['Balanceos de pierna al frente y al lado, 30 segundos por pierna', '10 puentes de glúteo en el suelo', '8 zancadas por pierna sin peso', 'Hip thrust: 10 repeticiones sin carga añadida', 'Peso muerto rumano: 8 repeticiones con poco peso'],
+          calentamiento: ['Balanceos de pierna al frente y al lado, 30 s por pierna', '10 puentes de glúteo en el suelo', '8 zancadas por pierna sin peso', 'Hip thrust: 10 repeticiones sin carga añadida'],
           ejercicios: [
             ej('hip-thrust', 'Hip thrust', 'Glúteos', 'barra', 3, 8, 12),
-            ej('rdl', 'Peso muerto rumano', 'Femorales', 'placas', 3, 8, 12),
-            ej('bulgaras', 'Búlgaras (por pierna)', 'Cuádriceps', 'barra', 3, 8, 12),
+            ej('leg-press', 'Leg press', 'Cuádriceps', 'placas', 3, 10, 15),
             ej('curl-femoral', 'Curl femoral', 'Femorales', 'placas', 3, 10, 15),
-            ej('ext-cuadriceps', 'Extensión de cuádriceps', 'Cuádriceps', 'placas', 3, 12, 15),
-            ej('pantorrillas', 'Elevación de pantorrillas', 'Pantorrillas', 'placas', 4, 10, 15)
+            ej('bulgaras', 'Búlgaras (mancuerna / kettlebell)', 'Cuádriceps', 'mancuernas', 3, 8, 12),
+            ej('abductores', 'Abductores en máquina', 'Glúteos', 'placas', 3, 12, 15),
+            ej('pantorrillas', 'Levantamiento de talón', 'Pantorrillas', 'placas', 4, 10, 15)
           ] }
       ]
     };
   }
 
-  var GRUPOS = ['Pecho', 'Espalda', 'Hombros', 'Bíceps', 'Tríceps', 'Cuádriceps', 'Femorales', 'Glúteos', 'Pantorrillas', 'Abdomen'];
+  var GRUPOS = ['Pecho', 'Espalda', 'Hombros', 'Bíceps', 'Tríceps', 'Cuádriceps', 'Femorales', 'Glúteos', 'Aductores', 'Pantorrillas', 'Abdomen'];
   var api = { rutinaInicial: rutinaInicial, GRUPOS: GRUPOS };
   root.NT = root.NT || {};
   root.NT.rutina = api;
@@ -2417,12 +2417,12 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
           ui.boton('Editar ' + d.nombre, 'texto', function () { editando = d.id; pintar(); window.scrollTo(0, 0); })));
       });
       var zona = h('div', { class: 'separado' });
-      var pedir = ui.boton('Restablecer la rutina inicial', 'texto', function () {
+      var pedir = ui.boton('Cargar rutina PPL × U/L nueva (Cartagena)', 'secundario', function () {
         ui.limpiar(zona);
         zona.appendChild(h('div', { class: 'bloque atencion' },
-          h('p', { class: 'espacio', text: 'Se reemplazará tu rutina actual por la inicial. Tu historial de sesiones se conserva.' }),
+          h('p', { class: 'espacio', text: 'Se reemplazará tu rutina actual por la nueva rutina PPL × U/L sin redundancias por día. Tu historial de sesiones, gráficas y peso corporal se conservan intactos.' }),
           h('div', { class: 'acciones' },
-            ui.boton('Sí, restablecer', 'peligro', function () { aplicar(function (x) { var ini = NT.rutina.rutinaInicial(); x.dias = ini.dias; x.version = ini.version; }, 'Rutina restablecida.'); }),
+            ui.boton('Sí, cargar rutina nueva', '', function () { aplicar(function (x) { var ini = NT.rutina.rutinaInicial(); x.dias = ini.dias; x.version = ini.version; }, 'Rutina PPL × U/L cargada. Tu historial sigue intacto.'); }),
             ui.boton('Cancelar', 'secundario', function () { pintar(); }))));
       });
       zona.appendChild(pedir);
@@ -2973,7 +2973,7 @@ body.con-temporizador .avisos { bottom: calc(9.4rem + env(safe-area-inset-bottom
   NT.app = { iniciar: iniciar, AJUSTES_INICIALES: AJUSTES_INICIALES, NOMBRE_BD: NOMBRE_BD };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
-NT.version = "2026-12-10 (v2.1-cronografo)";
+NT.version = "2026-12-17 (v3-cuaderno)";
 if (typeof document !== 'undefined' && typeof document.getElementById === 'function') NT.app.iniciar();
 
 </script>

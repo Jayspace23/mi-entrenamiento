@@ -1,19 +1,16 @@
-MI ENTRENAMIENTO: app personal (v2 Cronógrafo de Pista)
+MI ENTRENAMIENTO: app personal (v3 · Cuaderno de Campo)
 =======================================================
 
-Esta carpeta es la app completa. Para usarla hay que publicarla en un
-alojamiento de páginas estáticas (por ejemplo GitHub Pages), en un
-repositorio distinto al de la app de nutrición. No abras index.html
-directamente como archivo local desde el celular: así no se pueden
-guardar los datos ni instalar la app.
+Esta carpeta contiene la app completa lista para publicar en GitHub Pages.
+No abras index.html directamente desde el explorador de archivos del celular.
 
 Archivos:
-  index.html                     la app completa
-  sw.js                          permite abrirla sin internet
-  manifest.webmanifest           permite instalarla en la pantalla de inicio
-  chakra-petch-500/600/700.woff2 tipografía de títulos e interfaz
-  dm-mono-400/500.woff2          tipografía de datos, pesos y cronómetro
-  icono-*.png, apple-touch-icon.png  íconos PWA
+  index.html                  la app completa
+  sw.js                       permite abrirla sin internet
+  manifest.webmanifest        permite instalarla en la pantalla de inicio
+  space-grotesk-*.woff2       tipografía editorial de títulos e interfaz
+  dm-mono-*.woff2             tipografía monoespaciada de datos y cronógrafo
+  icono-*.png, apple-touch-icon.png   íconos
 
-Tu rutina y tu historial NO están en esta carpeta: se guardan en el
-navegador de tu dispositivo y pueden exportarse/importarse en JSON.
+Tu rutina, tu peso corporal y tu historial viven en el navegador de tu
+dispositivo. Puedes importar tu copia de seguridad v1 o v2 desde Ajustes.
