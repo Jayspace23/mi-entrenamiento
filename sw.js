@@ -1,10 +1,11 @@
 // Guarda la app en el dispositivo para que abra sin internet.
 // La versión cambia en cada publicación; al cambiar, se descarga la app nueva y se descarta la anterior.
-const CACHE = 'mi-entrenamiento-20261217-v3-cuaderno';
+const CACHE = 'mi-entrenamiento-20261222-pista-estudio';
 const ARCHIVOS = [
   './',
   'index.html',
   'manifest.webmanifest',
+  'archivo.woff2',
   'space-grotesk-500.woff2',
   'space-grotesk-600.woff2',
   'space-grotesk-700.woff2',
