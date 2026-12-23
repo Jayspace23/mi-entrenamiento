@@ -1,6 +1,6 @@
 // Guarda la app en el dispositivo para que abra sin internet.
 // La versión cambia en cada publicación; al cambiar, se descarga la app nueva y se descarta la anterior.
-const CACHE = 'mi-entrenamiento-20261222-pista-estudio';
+const CACHE = 'mi-entrenamiento-20261223-pista-estudio-kglb';
 const ARCHIVOS = [
   './',
   'index.html',

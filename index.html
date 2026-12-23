@@ -644,22 +644,30 @@ button.serie:hover { background: var(--fondo); }
   display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
   margin-bottom: 0.75rem;
 }
-.pildora-barra {
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  min-height: 2.75rem; padding: 0.35rem 0.8rem;
-  background: var(--papel); color: var(--tinta-2);
-  border: 1px solid var(--regla-fina); border-radius: var(--radio-pill);
-  font-family: var(--mono); font-size: 0.74rem; font-weight: 500;
-  letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+.unidad-toggle {
+  display: inline-flex; align-items: center;
+  background: var(--papel);
+  border: 1px solid var(--regla-fina);
+  border-radius: var(--radio-pill);
+  padding: 2px;
+  gap: 2px;
 }
-.pildora-barra::before {
-  content: ""; width: 0.48rem; height: 0.48rem; border-radius: 999px; border: 1.5px solid currentColor; display: inline-block;
+.unidad-toggle button {
+  min-height: 2.5rem; min-width: 2.85rem;
+  padding: 0 0.65rem;
+  border: 0; border-radius: var(--radio-pill);
+  background: transparent; color: var(--tinta-2);
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
 }
-.pildora-barra[aria-pressed="true"] {
-  background: var(--tinta); color: var(--papel); border-color: var(--tinta);
+.unidad-toggle button[aria-pressed="true"] {
+  background: var(--tinta); color: var(--papel); font-weight: 700;
 }
-.pildora-barra[aria-pressed="true"]::before { background: var(--volt); border-color: var(--volt); }
+.unidad-toggle button:hover:not([aria-pressed="true"]) {
+  background: var(--papel-2); color: var(--tinta);
+}
 
 .editor-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0 0 0.85rem; }
 @media (max-width: 23.5rem) { .editor-campos { grid-template-columns: 1fr; } }
@@ -849,7 +857,7 @@ button.dia-semana:hover { border-color: var(--tinta); }
 (function (root) {
   'use strict';
 
-  var PASO_LB = 12.5, MIN_PLACAS = 12.5, MAX_PLACAS = 150, LB_A_KG = 0.45359237;
+  var PASO_LB = 12.5, PASO_KG = 2.5, MIN_PLACAS = 12.5, MAX_PLACAS = 150, LB_A_KG = 0.45359237;
   var MANCUERNAS_KG = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
 
   function claveEjercicio(nombre) {
@@ -916,58 +924,61 @@ button.dia-semana:hover { border-color: var(--tinta); }
     }
     return elegido !== null ? elegido : lista[0].kg;
   }
-  function cargaCorporalKg(ej, lastre, pesoCorpKg) {
+  function enUnidad(valor, desde, hasta) {
+    if (valor == null || !isFinite(valor)) return null;
+    var u1 = desde === 'kg' ? 'kg' : 'lb';
+    var u2 = hasta === 'kg' ? 'kg' : 'lb';
+    if (u1 === u2) return valor;
+    return u1 === 'lb' ? r1(valor * LB_A_KG) : r1(valor / LB_A_KG);
+  }
+  function cargaCorporalKg(ej, lastre, pesoCorpKg, unidadSerie) {
     if (typeof pesoCorpKg !== 'number' || !isFinite(pesoCorpKg) || !(pesoCorpKg > 0)) return null;
     var extra = typeof lastre === 'number' && isFinite(lastre) && lastre > 0 ? lastre : 0;
-    var extraKg = ((ej && ej.unidad) || 'lb') === 'kg' ? extra : extra * LB_A_KG;
+    var u = unidadSerie || (ej && ej.unidad) || 'lb';
+    var extraKg = u === 'kg' ? extra : extra * LB_A_KG;
     return r1(pesoCorpKg + extraKg);
   }
-  function siguientePeso(ej, peso, barraSola) {
-    if (barraSola) {
-      if (ej.carga === 'mancuernas') return MANCUERNAS_KG[0];
-      if (ej.carga === 'placas') return MIN_PLACAS;
-      return PASO_LB;
-    }
-    if (ej.carga === 'mancuernas') {
-      if (peso == null) return MANCUERNAS_KG[0];
+  function siguientePeso(ej, peso, barraSola, unidad) {
+    var u = unidad || (ej && ej.unidad) || 'lb';
+    if (ej.carga === 'mancuernas' && u === 'kg') {
+      if (barraSola || peso == null) return MANCUERNAS_KG[0];
       var mayores = MANCUERNAS_KG.filter(function (m) { return m > peso; });
       return mayores.length ? mayores[0] : null;
     }
-    if (ej.carga === 'placas') {
-      if (peso == null) return MIN_PLACAS;
-      return peso + PASO_LB <= MAX_PLACAS ? peso + PASO_LB : null;
+    var paso = u === 'kg' ? PASO_KG : PASO_LB;
+    var min = u === 'kg' ? PASO_KG : MIN_PLACAS;
+    if (ej.carga === 'corporal') {
+      return peso == null ? 0 : r1(peso + paso);
     }
-    // barra de peso desconocido y peso corporal: se anota lo que se añade, desde 0
-    return peso == null ? 0 : peso + PASO_LB;
+    if (barraSola || peso == null) return min;
+    var max = u === 'kg' ? 300 : 600;
+    var sig = r1(peso + paso);
+    return sig <= max ? sig : null;
   }
-  function anteriorPeso(ej, peso) {
+  function anteriorPeso(ej, peso, unidad) {
     if (peso == null) return null;
-    if (ej.carga === 'mancuernas') {
+    var u = unidad || (ej && ej.unidad) || 'lb';
+    if (ej.carga === 'mancuernas' && u === 'kg') {
       var menores = MANCUERNAS_KG.filter(function (m) { return m < peso; });
       return menores.length ? menores[menores.length - 1] : null;
     }
-    var minimo = ej.carga === 'placas' ? MIN_PLACAS : 0;
-    return peso - PASO_LB >= minimo ? peso - PASO_LB : null;
+    var paso = u === 'kg' ? PASO_KG : PASO_LB;
+    var minimo = ej.carga === 'corporal' ? 0 : (u === 'kg' ? PASO_KG : MIN_PLACAS);
+    var ant = r1(peso - paso);
+    return ant >= minimo ? ant : null;
   }
-  function textoPeso(ej, peso, ajustes, barraSola, pesoCorpKg) {
-    var u = (ej && ej.unidad) || 'lb';
+  function textoPeso(ej, peso, ajustes, barraSola, pesoCorpKg, unidadSerie) {
+    var u = unidadSerie || (ej && ej.unidad) || 'lb';
     if (barraSola) {
-      var bReal = pesoBarraEnUnidad(ej, ajustes);
-      if (bReal !== null) return conComa(bReal) + ' ' + u + ' (barra)';
       return 'barra sola';
     }
     if (peso == null) return '';
     if (ej.carga === 'corporal') {
-      var totalKg = cargaCorporalKg(ej, peso, pesoCorpKg);
+      var totalKg = cargaCorporalKg(ej, peso, pesoCorpKg, u);
       if (peso > 0) {
         return 'corporal + ' + conComa(peso) + ' ' + u + (totalKg !== null ? ' (' + conComa(totalKg) + ' kg)' : '');
       }
       return totalKg !== null ? 'corporal (' + conComa(r1(pesoCorpKg)) + ' kg)' : 'peso corporal';
-    }
-    if (ej.carga === 'barra') {
-      var barra = ajustes && ajustes.pesoBarraLb;
-      if (typeof barra === 'number' && barra > 0) return conComa(barra + peso) + ' ' + u;
-      return peso > 0 ? 'barra + ' + conComa(peso) + ' ' + u : 'barra sola';
     }
     return conComa(peso) + ' ' + u;
   }
@@ -980,21 +991,24 @@ button.dia-semana:hover { border-color: var(--tinta); }
   // 1RM estimado con la fórmula de Epley.
   function e1rm(peso, reps) { return reps === 1 ? peso : r1(peso * (1 + reps / 30)); }
 
-  function mejorSerie(ej, series, ajustes, pesoCorpKg) {
+  function mejorSerie(ej, series, ajustes, pesoCorpKg, unidadMeta) {
     var h = hechas(series);
     if (!h.length) return null;
+    var uEj = unidadMeta || (ej && ej.unidad) || 'lb';
     var corpConPeso = ej.carga === 'corporal' && typeof pesoCorpKg === 'number' && pesoCorpKg > 0;
-    var porReps = (ej.carga === 'corporal' && !corpConPeso) || ej.carga === 'barra';
+    var porReps = ej.carga === 'corporal' && !corpConPeso;
     var mejor = null;
     h.forEach(function (s) {
       var bs = !!s.barraSola;
-      var peso = bs ? (pesoBarraEnUnidad(ej, ajustes) || 0) : (s.peso || 0);
-      var totalCorp = corpConPeso ? cargaCorporalKg(ej, s.peso || 0, pesoCorpKg) : null;
-      var valor = corpConPeso ? e1rm(totalCorp, s.reps) : (porReps ? s.reps : (peso > 0 ? e1rm(peso, s.reps) : 0));
-      var cand = { peso: bs ? 0 : (s.peso || 0), barraSola: bs, reps: s.reps, valor: valor, pesoCorpKg: corpConPeso ? pesoCorpKg : null };
+      var uS = s.unidad || (ej && ej.unidad) || 'lb';
+      var pesoNorm = bs ? 0 : enUnidad(s.peso || 0, uS, uEj);
+      var totalCorp = corpConPeso ? cargaCorporalKg(ej, s.peso || 0, pesoCorpKg, uS) : null;
+      var valor = corpConPeso ? e1rm(totalCorp, s.reps) : (porReps ? s.reps : (pesoNorm > 0 ? e1rm(pesoNorm, s.reps) : 0));
+      var cand = { peso: bs ? 0 : (s.peso || 0), unidad: uS, barraSola: bs, reps: s.reps, valor: valor, pesoCorpKg: corpConPeso ? pesoCorpKg : null };
       if (!mejor) { mejor = cand; return; }
+      var pesoMejorNorm = enUnidad(mejor.peso || 0, mejor.unidad || uEj, uEj);
       var gana = porReps
-        ? (cand.peso > mejor.peso || (cand.peso === mejor.peso && cand.reps > mejor.reps))
+        ? (pesoNorm > pesoMejorNorm || (pesoNorm === pesoMejorNorm && cand.reps > mejor.reps))
         : (cand.valor > mejor.valor || (cand.valor === mejor.valor && cand.reps > mejor.reps));
       if (gana) mejor = cand;
     });
@@ -1003,29 +1017,36 @@ button.dia-semana:hover { border-color: var(--tinta); }
 
   // Progresión doble: mismo peso y más repeticiones; al llegar al tope del rango en todas las series, subir.
   function sugerir(ej, ultima) {
+    var uEj = (ej && ej.unidad) || 'lb';
     var h = hechas(ultima && ultima.series);
-    if (!h.length) return { tipo: 'primera', peso: null, barraSola: false, repsObjetivo: ej.repMin };
+    if (!h.length) return { tipo: 'primera', peso: null, unidad: uEj, barraSola: false, repsObjetivo: ej.repMin };
     var conCarga = h.filter(function (s) { return !s.barraSola; });
     if (!conCarga.length) {
-      // Todas las series de la última sesión se hicieron con la barra sola
-      var cumplioBarra = h.length >= plan(ej) && h.every(function (s) { return s.reps >= ej.repMax; });
-      if (cumplioBarra) {
-        var sigBarra = siguientePeso(ej, null, true);
-        return { tipo: 'subir', peso: sigBarra, barraSola: false, repsObjetivo: ej.repMin };
-      }
-      var mejoresBarra = Math.max.apply(null, h.map(function (s) { return s.reps; }));
-      return { tipo: 'mantener', peso: 0, barraSola: true, repsObjetivo: Math.min(ej.repMax, mejoresBarra + 1) };
+      return { tipo: 'primera', peso: null, unidad: uEj, barraSola: false, repsObjetivo: ej.repMin };
     }
-    var tope = Math.max.apply(null, conCarga.map(function (s) { return s.peso || 0; }));
-    var enTope = conCarga.filter(function (s) { return (s.peso || 0) === tope; });
+    var uUlt = (ultima && ultima.unidad) || uEj;
+    var topeObj = null;
+    var topeNorm = -Infinity;
+    conCarga.forEach(function (s) {
+      var uS = s.unidad || uUlt;
+      var norm = enUnidad(s.peso || 0, uS, uEj);
+      if (norm > topeNorm) {
+        topeNorm = norm;
+        topeObj = { peso: s.peso || 0, unidad: uS };
+      }
+    });
+    var enTope = conCarga.filter(function (s) {
+      var uS = s.unidad || uUlt;
+      return Math.abs(enUnidad(s.peso || 0, uS, uEj) - topeNorm) < 0.05;
+    });
     var cumplio = enTope.length >= plan(ej) && enTope.every(function (s) { return s.reps >= ej.repMax; });
     if (cumplio) {
-      var sig = siguientePeso(ej, tope, false);
-      if (sig === null) return { tipo: 'tope', peso: tope, barraSola: false, repsObjetivo: ej.repMax };
-      return { tipo: 'subir', peso: sig, barraSola: false, repsObjetivo: ej.repMin };
+      var sig = siguientePeso(ej, topeObj.peso, false, topeObj.unidad);
+      if (sig === null) return { tipo: 'tope', peso: topeObj.peso, unidad: topeObj.unidad, barraSola: false, repsObjetivo: ej.repMax };
+      return { tipo: 'subir', peso: sig, unidad: topeObj.unidad, barraSola: false, repsObjetivo: ej.repMin };
     }
     var mejores = Math.max.apply(null, enTope.map(function (s) { return s.reps; }));
-    return { tipo: 'mantener', peso: tope, barraSola: false, repsObjetivo: Math.min(ej.repMax, mejores + 1) };
+    return { tipo: 'mantener', peso: topeObj.peso, unidad: topeObj.unidad, barraSola: false, repsObjetivo: Math.min(ej.repMax, mejores + 1) };
   }
 
   function ultimaVez(sesiones, ejId, antesDe) {
@@ -1035,20 +1056,20 @@ button.dia-semana:hover { border-color: var(--tinta); }
       (s.ejercicios || []).forEach(function (e) {
         if (e.ejId !== ejId) return;
         var h = hechas(e.series);
-        if (h.length && (!mejor || s.fecha > mejor.fecha)) mejor = { fecha: s.fecha, series: h };
+        if (h.length && (!mejor || s.fecha > mejor.fecha)) mejor = { fecha: s.fecha, unidad: e.unidad || 'lb', series: h };
       });
     });
     return mejor;
   }
 
-  function puntosProgreso(sesiones, ejId, ajustes, pesoCorporalDoc) {
+  function puntosProgreso(sesiones, ejId, ajustes, pesoCorporalDoc, unidadMeta) {
     var puntos = [];
     (sesiones || []).forEach(function (s) {
       var pcKg = pesoCorporalEn(pesoCorporalDoc, s.fecha);
       (s.ejercicios || []).forEach(function (e) {
         if (e.ejId !== ejId) return;
-        var m = mejorSerie(e, e.series, ajustes, pcKg);
-        if (m) puntos.push({ fecha: s.fecha, peso: m.peso, barraSola: m.barraSola, reps: m.reps, valor: m.valor, pesoCorpKg: m.pesoCorpKg });
+        var m = mejorSerie(e, e.series, ajustes, pcKg, unidadMeta || e.unidad);
+        if (m) puntos.push({ fecha: s.fecha, peso: m.peso, unidad: m.unidad, barraSola: m.barraSola, reps: m.reps, valor: m.valor, pesoCorpKg: m.pesoCorpKg });
       });
     });
     puntos.sort(function (a, b) { return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0; });
@@ -1109,10 +1130,10 @@ button.dia-semana:hover { border-color: var(--tinta); }
   function restante(finMs, ahoraMs) { return Math.max(0, Math.ceil((finMs - ahoraMs) / 1000)); }
   function formatoTiempo(seg) { return Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0'); }
 
-  var api = { PASO_LB: PASO_LB, MIN_PLACAS: MIN_PLACAS, MAX_PLACAS: MAX_PLACAS, LB_A_KG: LB_A_KG, MANCUERNAS_KG: MANCUERNAS_KG,
+  var api = { PASO_LB: PASO_LB, PASO_KG: PASO_KG, MIN_PLACAS: MIN_PLACAS, MAX_PLACAS: MAX_PLACAS, LB_A_KG: LB_A_KG, MANCUERNAS_KG: MANCUERNAS_KG,
     claveEjercicio: claveEjercicio, leerNumero: leerNumero, conComa: conComa, sumarDias: sumarDias, hoyLocal: hoyLocal,
     diaSemana: diaSemana, inicioSemana: inicioSemana, diaDeHoy: diaDeHoy, plan: plan, esBarraSola: esBarraSola,
-    pesoBarraEnUnidad: pesoBarraEnUnidad, listaPesosCorporales: listaPesosCorporales, pesoCorporalEn: pesoCorporalEn,
+    pesoBarraEnUnidad: pesoBarraEnUnidad, enUnidad: enUnidad, listaPesosCorporales: listaPesosCorporales, pesoCorporalEn: pesoCorporalEn,
     cargaCorporalKg: cargaCorporalKg, siguientePeso: siguientePeso, anteriorPeso: anteriorPeso,
     textoPeso: textoPeso, hechas: hechas, e1rm: e1rm, mejorSerie: mejorSerie, sugerir: sugerir, ultimaVez: ultimaVez,
     puntosProgreso: puntosProgreso, seriesPorGrupo: seriesPorGrupo, tiempoActivoMs: tiempoActivoMs,
@@ -1182,7 +1203,7 @@ button.dia-semana:hover { border-color: var(--tinta); }
         { id: 'lower', nombre: 'Lower', diaSemana: 5,
           calentamiento: ['Balanceos de pierna al frente y al lado, 30 s por pierna', '10 puentes de glúteo en el suelo', '8 zancadas por pierna sin peso', 'Hip thrust: 10 repeticiones sin carga añadida'],
           ejercicios: [
-            ej('hip-thrust', 'Hip thrust', 'Glúteos', 'barra', 3, 8, 12),
+            ej('hip-thrust', 'Hip thrust', 'Glúteos', 'placas', 3, 8, 12),
             ej('leg-press', 'Leg press', 'Cuádriceps', 'placas', 3, 10, 15),
             ej('curl-femoral', 'Curl femoral', 'Femorales', 'placas', 3, 10, 15),
             ej('bulgaras', 'Búlgaras (mancuerna / kettlebell)', 'Cuádriceps', 'mancuernas', 3, 8, 12),
@@ -1822,7 +1843,7 @@ button.dia-semana:hover { border-color: var(--tinta); }
     placas: { etiqueta: 'Peso', vacio: 'Indica el peso.' },
     mancuernas: { etiqueta: 'Mancuerna', vacio: 'Indica la mancuerna.' },
     corporal: { etiqueta: 'Lastre', vacio: '' },
-    barra: { etiqueta: 'Añadido a la barra', vacio: '' }
+    barra: { etiqueta: 'Peso', vacio: 'Indica el peso.' }
   };
 
   // Sesión nueva a partir de un día de la rutina. Copia los datos del ejercicio: si luego cambias la rutina, lo ya entrenado no cambia.
@@ -1838,21 +1859,21 @@ button.dia-semana:hover { border-color: var(--tinta); }
     };
   }
 
-  // "50 lb × 12, 11, 10" (agrupa las series seguidas con el mismo peso y estado de barra sola).
-  function textoSeries(ej, series, ajustes, pesoCorpKg) {
+  // "50 lb × 12, 11, 10" (agrupa las series seguidas con el mismo peso y unidad).
+  function textoSeries(ej, series, ajustes, pesoCorpKg, unidadDef) {
     var grupos = [];
     C.hechas(series).forEach(function (s) {
-      var p = s.peso || 0, bs = C.esBarraSola(ej, s), ult = grupos[grupos.length - 1];
-      if (ult && ult.peso === p && ult.barraSola === bs) ult.reps.push(s.reps);
-      else grupos.push({ peso: p, barraSola: bs, reps: [s.reps] });
+      var p = s.peso || 0, bs = C.esBarraSola(ej, s), u = s.unidad || unidadDef || ej.unidad || 'lb', ult = grupos[grupos.length - 1];
+      if (ult && ult.peso === p && ult.barraSola === bs && ult.unidad === u) ult.reps.push(s.reps);
+      else grupos.push({ peso: p, barraSola: bs, unidad: u, reps: [s.reps] });
     });
-    return grupos.map(function (g) { return C.textoPeso(ej, g.peso, ajustes, g.barraSola, pesoCorpKg) + ' × ' + g.reps.join(', '); }).join('; ');
+    return grupos.map(function (g) { return C.textoPeso(ej, g.peso, ajustes, g.barraSola, pesoCorpKg, g.unidad) + ' × ' + g.reps.join(', '); }).join('; ');
   }
 
   function textoSugerencia(ej, sug, ajustes, pesoCorpKg) {
     if (sug.tipo === 'primera') return 'Primera vez: elige una carga con la que llegues a ' + ej.repMin + ' repeticiones con margen.';
-    if (sug.tipo === 'subir') return 'Hoy toca subir: ' + C.textoPeso(ej, sug.peso, ajustes, sug.barraSola, pesoCorpKg) + ', buscando ' + sug.repsObjetivo + ' repeticiones.';
-    if (sug.tipo === 'mantener') return 'Hoy: ' + C.textoPeso(ej, sug.peso, ajustes, sug.barraSola, pesoCorpKg) + ', buscando ' + sug.repsObjetivo + ' repeticiones por serie.';
+    if (sug.tipo === 'subir') return 'Hoy toca subir: ' + C.textoPeso(ej, sug.peso, ajustes, false, pesoCorpKg, sug.unidad) + ', buscando ' + sug.repsObjetivo + ' repeticiones.';
+    if (sug.tipo === 'mantener') return 'Hoy: ' + C.textoPeso(ej, sug.peso, ajustes, false, pesoCorpKg, sug.unidad) + ', buscando ' + sug.repsObjetivo + ' repeticiones por serie.';
     return ej.carga === 'mancuernas'
       ? 'Ya usas la mancuerna más pesada. Progresa con más repeticiones o bajando más lento.'
       : 'Ya estás en la carga máxima. Progresa con más repeticiones, bajando más lento o a una pierna o un brazo.';
@@ -1864,6 +1885,7 @@ button.dia-semana:hover { border-color: var(--tinta); }
     var input = h('input', { id: id, type: 'text', inputmode: o.decimal ? 'decimal' : 'numeric', autocomplete: 'off', placeholder: o.ejemplo });
     if (o.valor != null) input.value = C.conComa(o.valor);
     var err = h('p', { class: 'campo-error', hidden: true });
+    var etiquetaEl = h('label', { for: id, text: o.etiqueta + (o.sufijo ? ' (' + o.sufijo + ')' : '') });
     function poner(v) { if (v != null) { input.value = C.conComa(v); err.hidden = true; } }
     var btnMenos = ui.boton('−', 'secundario cuadrado', function () {
       if (o.alMenos && o.alMenos()) return;
@@ -1874,82 +1896,46 @@ button.dia-semana:hover { border-color: var(--tinta); }
       poner(o.mas(C.leerNumero(input.value)));
     }, { 'aria-label': 'Más ' + o.etiqueta.toLowerCase() });
     var el = h('div', { class: 'contador' },
-      h('label', { for: id, text: o.etiqueta + (o.sufijo ? ' (' + o.sufijo + ')' : '') }),
+      etiquetaEl,
       h('div', { class: 'contador-caja' }, btnMenos, input, btnMas),
       err);
     return { el: el, input: input, poner: poner,
+      setSufijo: function (suf) { etiquetaEl.textContent = o.etiqueta + (suf ? ' (' + suf + ')' : ''); },
       valor: function () { return input.value.trim() === '' ? null : C.leerNumero(input.value); },
       vacio: function () { return input.value.trim() === ''; },
       error: function (m) { err.textContent = m || ''; err.hidden = !m; } };
   }
 
-  // Editor de una serie: peso (con opción de "Barra sola" en ejercicios con implemento y "Lastre" en corporales), repeticiones y botón de registro.
+  // Editor de una serie: peso con selector rápido lb/kg en cualquier ejercicio, repeticiones y botón de registro.
   function editorSerie(ej, inicial, textoBoton, alGuardar, ajustes, tituloSerie, pesoCorpKg) {
     var info = CARGAS[ej.carga] || CARGAS.placas;
     var esCorporal = ej.carga === 'corporal';
-    var modoBarra = !esCorporal && (!!inicial.barraSola || (ej.carga === 'barra' && inicial.peso === 0));
-    var ultimoPesoNum = (!modoBarra && inicial.peso != null) ? inicial.peso : null;
-
-    function etiquetaBarraVisor() {
-      var bReal = C.pesoBarraEnUnidad(ej, ajustes);
-      return bReal !== null ? C.conComa(bReal) + ' ' + (ej.unidad || 'lb') : 'BARRA SOLA';
-    }
+    var unidadActual = (inicial.unidad || ej.unidad) === 'kg' ? 'kg' : 'lb';
 
     var peso = contador({
-      etiqueta: info.etiqueta, sufijo: ej.unidad, decimal: true,
-      valor: modoBarra ? null : inicial.peso,
-      ejemplo: ej.carga === 'placas' ? '12,5' : ej.carga === 'mancuernas' ? '8' : '0',
-      alMas: function () {
-        if (!modoBarra) return false;
-        fijarBarra(false, C.siguientePeso(ej, null, true));
-        return true;
-      },
-      alMenos: function () {
-        if (modoBarra) return true;
-        var actualNum = peso.valor();
-        if (!esCorporal && actualNum !== null && C.anteriorPeso(ej, actualNum) === null) {
-          ultimoPesoNum = actualNum;
-          fijarBarra(true);
-          return true;
-        }
-        return false;
-      },
-      mas: function (v) { var s = C.siguientePeso(ej, v, false); return s === null ? v : s; },
-      menos: function (v) { if (v === null) return C.siguientePeso(ej, null, false); var a = C.anteriorPeso(ej, v); return a === null ? v : a; }
+      etiqueta: info.etiqueta, sufijo: unidadActual, decimal: true,
+      valor: inicial.peso,
+      ejemplo: esCorporal ? '0' : (unidadActual === 'kg' ? '10' : '12,5'),
+      mas: function (v) { var s = C.siguientePeso(ej, v, false, unidadActual); return s === null ? v : s; },
+      menos: function (v) { if (v === null) return C.siguientePeso(ej, null, false, unidadActual); var a = C.anteriorPeso(ej, v, unidadActual); return a === null ? v : a; }
     });
 
-    var pildora = esCorporal
-      ? h('span', { class: 'rotulo-tec', text: typeof pesoCorpKg === 'number' && pesoCorpKg > 0 ? 'Corporal: ' + C.conComa(pesoCorpKg) + ' kg' : '0 = sin lastre' })
-      : h('button', {
-          type: 'button',
-          class: 'pildora-barra',
-          'aria-pressed': modoBarra ? 'true' : 'false',
-          text: 'Barra sola',
-          onclick: function () { fijarBarra(!modoBarra); }
-        });
+    var btnLb = h('button', { type: 'button', text: 'lb', 'aria-pressed': unidadActual === 'lb' ? 'true' : 'false', onclick: function () { fijarUnidad('lb'); } });
+    var btnKg = h('button', { type: 'button', text: 'kg', 'aria-pressed': unidadActual === 'kg' ? 'true' : 'false', onclick: function () { fijarUnidad('kg'); } });
+    var toggleUnidad = h('div', { class: 'unidad-toggle', role: 'group', 'aria-label': 'Unidad de peso' }, btnLb, btnKg);
 
-    function fijarBarra(activo, pesoAlterno) {
-      if (activo) {
-        var actualNum = peso.valor();
-        if (!modoBarra && actualNum !== null && actualNum > 0) ultimoPesoNum = actualNum;
-        modoBarra = true;
-        peso.input.readOnly = true;
-        peso.input.value = etiquetaBarraVisor();
-        peso.input.classList.add('es-barra-sola');
-        peso.error('');
-        pildora.setAttribute('aria-pressed', 'true');
-      } else {
-        modoBarra = false;
-        peso.input.readOnly = false;
-        peso.input.classList.remove('es-barra-sola');
-        var restaurar = pesoAlterno !== undefined ? pesoAlterno
-          : (ultimoPesoNum !== null ? ultimoPesoNum : C.siguientePeso(ej, null, ej.carga === 'barra'));
-        peso.input.value = restaurar != null ? C.conComa(restaurar) : '';
-        peso.error('');
-        pildora.setAttribute('aria-pressed', 'false');
+    function fijarUnidad(nueva) {
+      if (nueva === unidadActual) return;
+      var val = peso.valor();
+      if (val !== null && val > 0) {
+        peso.poner(C.enUnidad(val, unidadActual, nueva));
       }
+      unidadActual = nueva;
+      peso.setSufijo(nueva);
+      peso.input.placeholder = esCorporal ? '0' : (nueva === 'kg' ? '10' : '12,5');
+      btnLb.setAttribute('aria-pressed', nueva === 'lb' ? 'true' : 'false');
+      btnKg.setAttribute('aria-pressed', nueva === 'kg' ? 'true' : 'false');
     }
-    if (modoBarra) fijarBarra(true);
 
     var objetivo = inicial.repsObjetivo || ej.repMin;
     var reps = contador({ etiqueta: 'Repeticiones', valor: inicial.reps, ejemplo: String(objetivo),
@@ -1957,28 +1943,23 @@ button.dia-semana:hover { border-color: var(--tinta); }
       menos: function (v) { return v === null ? Math.max(1, objetivo - 1) : Math.max(1, v - 1); } });
 
     var boton = ui.boton(textoBoton, 'ancho', function () {
-      var p = 0, r = reps.valor(), ok = true;
-      if (modoBarra) {
-        peso.error('');
-        p = 0;
-      } else {
-        p = peso.valor();
-        if (peso.vacio()) {
-          if (info.vacio) { peso.error(info.vacio); ok = false; } else p = 0;
-        } else if (p === null || p < 0 || p > 2000 || (info.vacio && p === 0)) {
-          peso.error('Escribe un peso válido o activa Barra sola.'); ok = false;
-        } else peso.error('');
-      }
+      var p = peso.valor(), r = reps.valor(), ok = true;
+      if (peso.vacio()) {
+        if (info.vacio) { peso.error(info.vacio); ok = false; } else p = 0;
+      } else if (p === null || p < 0 || p > 2000 || (info.vacio && p === 0)) {
+        peso.error('Escribe un peso válido.'); ok = false;
+      } else peso.error('');
       if (r === null || r < 1 || r > 200 || Math.round(r) !== r) { reps.error('Escribe las repeticiones (número entero).'); ok = false; }
       else reps.error('');
       if (!ok) return;
       boton.disabled = true;   // evita registrar dos veces con un doble toque
-      alGuardar({ peso: p, barraSola: modoBarra, reps: r });
+      alGuardar({ peso: p, unidad: unidadActual, reps: r });
     });
 
-    var tope = h('div', { class: 'serie-activa-tope' },
-      tituloSerie ? h('span', { class: 'fuerte', text: tituloSerie }) : h('span', { class: 'rotulo-tec', text: 'Carga de la serie' }),
-      pildora);
+    var etiquetaTope = tituloSerie ? h('span', { class: 'fuerte', text: tituloSerie })
+      : h('span', { class: 'rotulo-tec', text: esCorporal && typeof pesoCorpKg === 'number' && pesoCorpKg > 0 ? 'Corporal: ' + C.conComa(pesoCorpKg) + ' kg' : 'Carga de la serie' });
+
+    var tope = h('div', { class: 'serie-activa-tope' }, etiquetaTope, toggleUnidad);
 
     return h('div', { class: 'editor-serie' }, tope, h('div', { class: 'editor-campos' }, peso.el, reps.el), boton);
   }
@@ -2313,10 +2294,8 @@ button.dia-semana:hover { border-color: var(--tinta); }
       var pcHoy = C.pesoCorporalEn(ctx.estado.pesoCorporal, fecha);
       var hoja = ui.hoja('Editar serie ' + (k + 1));
       hoja.cuerpo.appendChild(h('p', { class: 'fuerte espacio', text: ej.nombre }));
-      hoja.cuerpo.appendChild(editorSerie(ej, { peso: s.peso, barraSola: C.esBarraSola(ej, s), reps: s.reps }, 'Guardar cambios', function (v) {
-        var nuevaSerie = { peso: v.peso, reps: v.reps, t: s.t };
-        if (v.barraSola) nuevaSerie.barraSola = true;
-        ej.series[k] = nuevaSerie;
+      hoja.cuerpo.appendChild(editorSerie(ej, { peso: s.peso, unidad: s.unidad || ej.unidad, reps: s.reps }, 'Guardar cambios', function (v) {
+        ej.series[k] = { peso: v.peso, unidad: v.unidad, reps: v.reps, t: s.t };
         guardar(); hoja.cerrar(); pintarTarjeta(i); pintarCabeza();
       }, ctx.estado.ajustes, null, pcHoy));
       hoja.cuerpo.appendChild(h('div', { class: 'acciones' }, ui.boton('Borrar serie', 'peligro', function () {
@@ -2363,7 +2342,7 @@ button.dia-semana:hover { border-color: var(--tinta); }
       if (esProximo && !estaExpandido) {
         var metaSug = sug.tipo === 'primera'
           ? 'Primera vez · ' + ej.repMin + '–' + ej.repMax + ' reps'
-          : (sug.tipo === 'subir' ? 'Subir a ' : 'Objetivo: ') + C.textoPeso(ej, sug.peso, aj, sug.barraSola, pcHoy) + ' × ' + sug.repsObjetivo;
+          : (sug.tipo === 'subir' ? 'Subir a ' : 'Objetivo: ') + C.textoPeso(ej, sug.peso, aj, false, pcHoy, sug.unidad) + ' × ' + sug.repsObjetivo;
         return h('section', { class: 'ejercicio proximo', 'data-ej': ej.ejId },
           cabecera,
           h('div', { class: 'resumen-compacto' },
@@ -2378,22 +2357,20 @@ button.dia-semana:hover { border-color: var(--tinta); }
       ej.series.forEach(function (s, k) {
         filas.appendChild(h('li', {}, h('button', { type: 'button', class: 'serie hecha', onclick: function () { editarSerie(vista, i, k); } },
           h('span', { class: 'serie-num', text: String(k + 1) }),
-          h('span', { class: 'serie-valor', text: C.textoPeso(ej, s.peso || 0, aj, C.esBarraSola(ej, s), pcHoy) + ' × ' + s.reps }),
+          h('span', { class: 'serie-valor', text: C.textoPeso(ej, s.peso || 0, aj, C.esBarraSola(ej, s), pcHoy, s.unidad || ej.unidad) + ' × ' + s.reps }),
           h('span', { class: 'rotulo-tec', text: 'Editar' }))));
       });
       if (n < planeadas || extra[i]) {
-        // Punto de partida: el peso/modo y reps de la serie anterior de hoy; si no, los sugeridos (registro en 1 toque).
+        // Punto de partida: el peso, unidad y reps de la serie anterior de hoy; si no, los sugeridos (registro en 1 toque).
         var ant = n ? ej.series[n - 1] : null;
         var pesoInicial = ant ? ant.peso : sug.peso;
-        var barraInicial = ant ? C.esBarraSola(ej, ant) : !!sug.barraSola;
+        var unidadInicial = ant ? (ant.unidad || ej.unidad) : (sug.unidad || ej.unidad);
         var repsInicial = ant ? ant.reps : sug.repsObjetivo;
         var tituloSerie = 'Serie ' + (n + 1) + (n < planeadas ? ' de ' + planeadas : ' (adicional)');
         filas.appendChild(h('li', { class: 'serie-activa' },
-          editorSerie(ej, { peso: pesoInicial, barraSola: barraInicial, reps: repsInicial, repsObjetivo: sug.repsObjetivo }, 'Serie hecha', function (v) {
+          editorSerie(ej, { peso: pesoInicial, unidad: unidadInicial, reps: repsInicial, repsObjetivo: sug.repsObjetivo }, 'Serie hecha', function (v) {
             empezar(vista);
-            var reg = { peso: v.peso, reps: v.reps, t: Date.now() };
-            if (v.barraSola) reg.barraSola = true;
-            ej.series.push(reg);
+            ej.series.push({ peso: v.peso, unidad: v.unidad, reps: v.reps, t: Date.now() });
             var recienTerminado = ej.series.length >= planeadas && !extra[i];
             delete extra[i];
             if (recienTerminado) {
@@ -2422,7 +2399,7 @@ button.dia-semana:hover { border-color: var(--tinta); }
       }
       return h('section', { class: 'ejercicio' + (completo ? ' completado' : esActivo ? ' es-activo' : ''), 'data-ej': ej.ejId },
         cabecera,
-        h('p', { class: 'ultima', text: ultima ? 'Última (' + ui.fechaCorta(ultima.fecha) + '): ' + textoSeries(ej, ultima.series, aj, pcUltima) : 'Sin registros anteriores.' }),
+        h('p', { class: 'ultima', text: ultima ? 'Última (' + ui.fechaCorta(ultima.fecha) + '): ' + textoSeries(ej, ultima.series, aj, pcUltima, ultima.unidad) : 'Sin registros anteriores.' }),
         h('p', { class: 'sugerencia sug-' + sug.tipo, text: textoSugerencia(ej, sug, aj, pcHoy) }),
         filas,
         pieAcciones);
@@ -2507,9 +2484,10 @@ button.dia-semana:hover { border-color: var(--tinta); }
   var NT = root.NT, ui = NT.ui, C = NT.calculo, h = ui.h;
 
   var SEMANA = [['1', 'Lunes'], ['2', 'Martes'], ['3', 'Miércoles'], ['4', 'Jueves'], ['5', 'Viernes'], ['6', 'Sábado'], ['7', 'Domingo'], ['0', 'Sin día fijo']];
-  var TIPOS = [['placas', 'Placas / máquina (lb)'], ['mancuernas', 'Mancuernas (kg)'], ['corporal', 'Peso corporal'], ['barra', 'Barra de peso desconocido']];
+  var TIPOS = [['placas', 'Placas / máquina / barra'], ['mancuernas', 'Mancuernas'], ['corporal', 'Peso corporal']];
+  var UNIDADES = [['lb', 'Libras (lb)'], ['kg', 'Kilogramos (kg)']];
   var LUGARES = [['gimnasio', 'Gimnasio'], ['casa', 'En casa']];
-  var NOMBRE_CARGA = { placas: 'placas', mancuernas: 'mancuernas', corporal: 'peso corporal', barra: 'barra' };
+  var NOMBRE_CARGA = { placas: 'placas/barra', mancuernas: 'mancuernas', corporal: 'peso corporal', barra: 'placas/barra' };
 
   function nombreDia(n) { var d = SEMANA.find(function (x) { return x[0] === String(n || 0); }); return d ? d[1] : 'Sin día fijo'; }
   function entero(campo, min, max, mensaje) {
@@ -2560,11 +2538,13 @@ button.dia-semana:hover { border-color: var(--tinta); }
 
     function editarEjercicio(diaId, indice) {
       var actual = indice === null ? null : dia(ctx.estado.rutina, diaId).ejercicios[indice];
-      var e = actual || { nombre: '', grupo: NT.rutina.GRUPOS[0], lugar: 'gimnasio', carga: 'placas', series: 3, repMin: 8, repMax: 12, descanso: 120 };
+      var e = actual || { nombre: '', grupo: NT.rutina.GRUPOS[0], lugar: 'gimnasio', carga: 'placas', unidad: 'lb', series: 3, repMin: 8, repMax: 12, descanso: 120 };
+      var cargaInicial = e.carga === 'barra' ? 'placas' : (e.carga || 'placas');
       var hoja = ui.hoja(actual ? 'Editar ejercicio' : 'Nuevo ejercicio');
       var nombre = ui.campo({ etiqueta: 'Nombre', valor: e.nombre, max: 60, ejemplo: 'Press de banca' });
       var grupo = ui.campo({ etiqueta: 'Grupo muscular principal', tipo: 'select', valor: e.grupo, opciones: NT.rutina.GRUPOS.map(function (g) { return [g, g]; }) });
-      var carga = ui.campo({ etiqueta: 'Tipo de carga', tipo: 'select', valor: e.carga, opciones: TIPOS });
+      var carga = ui.campo({ etiqueta: 'Tipo de carga', tipo: 'select', valor: cargaInicial, opciones: TIPOS });
+      var unidad = ui.campo({ etiqueta: 'Unidad por defecto', tipo: 'select', valor: e.unidad === 'kg' ? 'kg' : 'lb', opciones: UNIDADES });
       var lugar = ui.campo({ etiqueta: 'Lugar', tipo: 'select', valor: e.lugar || 'gimnasio', opciones: LUGARES });
       var series = ui.campo({ etiqueta: 'Series', tipo: 'numero', valor: e.series });
       var rmin = ui.campo({ etiqueta: 'Repeticiones mínimas', tipo: 'numero', valor: e.repMin });
@@ -2579,10 +2559,10 @@ button.dia-semana:hover { border-color: var(--tinta); }
         var d = entero(descanso, 0, 900, 'Entre 0 y 900 segundos.');
         if (a !== null && b !== null && b <= a) { rmax.error('Debe ser mayor que el mínimo.'); b = null; }
         if (!n || s === null || a === null || b === null || d === null) return;
-        var tipo = carga.valor(), esManc = tipo === 'mancuernas';
+        var tipo = carga.valor();
         var nuevoId = resolverIdEjercicio(ctx.estado.rutina, actual, n);
         var nuevo = { id: nuevoId, nombre: n.slice(0, 60), grupo: grupo.valor(), lugar: lugar.valor(),
-          carga: tipo, unidad: esManc ? 'kg' : 'lb', series: s, repMin: a, repMax: b, descanso: d };
+          carga: tipo, unidad: unidad.valor(), series: s, repMin: a, repMax: b, descanso: d };
         guardar.disabled = true;
         aplicar(function (r) {
           var lista = dia(r, diaId).ejercicios;
@@ -2595,7 +2575,7 @@ button.dia-semana:hover { border-color: var(--tinta); }
       }) : null;
       hoja.cuerpo.appendChild(nombre.el);
       hoja.cuerpo.appendChild(h('div', { class: 'rejilla' }, grupo.el, lugar.el));
-      hoja.cuerpo.appendChild(carga.el);
+      hoja.cuerpo.appendChild(h('div', { class: 'rejilla' }, carga.el, unidad.el));
       hoja.cuerpo.appendChild(h('div', { class: 'rejilla' }, series.el, descanso.el, rmin.el, rmax.el));
       hoja.cuerpo.appendChild(h('div', { class: 'acciones' }, guardar, borrar));
     }
@@ -2882,11 +2862,11 @@ button.dia-semana:hover { border-color: var(--tinta); }
         ui.limpiar(zona);
         var id = sel.valor(), ej = vistos[id];
         if (!ej) return;
-        var puntos = C.puntosProgreso(sesiones, id, ctx.estado.ajustes, ctx.estado.pesoCorporal);
+        var puntos = C.puntosProgreso(sesiones, id, ctx.estado.ajustes, ctx.estado.pesoCorporal, ej.unidad);
         if (!puntos.length) { zona.appendChild(h('p', { class: 'vacio', text: 'Aún no hay series registradas de este ejercicio.' })); return; }
         var corpConPeso = ej.carga === 'corporal' && puntos[0].pesoCorpKg !== null;
-        var porReps = (ej.carga === 'corporal' && !corpConPeso) || ej.carga === 'barra' || !!puntos[0].soloReps;
-        var unidad1rm = corpConPeso ? 'kg' : ej.unidad;
+        var porReps = (ej.carga === 'corporal' && !corpConPeso) || !!puntos[0].soloReps;
+        var unidad1rm = corpConPeso ? 'kg' : (ej.unidad || 'lb');
         var rotulo = porReps
           ? 'Repeticiones de la mejor serie'
           : (corpConPeso ? '1RM estimado, en kg (peso corporal + lastre, fórmula de Epley)' : '1RM estimado, en ' + unidad1rm + ' (fórmula de Epley)');
@@ -2911,7 +2891,7 @@ button.dia-semana:hover { border-color: var(--tinta); }
         var cuerpo = h('tbody');
         puntos.slice(-8).reverse().forEach(function (p) {
           cuerpo.appendChild(h('tr', {}, h('td', { text: ui.fechaCorta(p.fecha) }),
-            h('td', { text: C.textoPeso(ej, p.peso, ctx.estado.ajustes, p.barraSola, p.pesoCorpKg) + ' × ' + p.reps }),
+            h('td', { text: C.textoPeso(ej, p.peso, ctx.estado.ajustes, p.barraSola, p.pesoCorpKg, p.unidad) + ' × ' + p.reps }),
             h('td', { class: 'fuerte', text: ui.num(p.valor, true) + (porReps ? '' : ' ' + unidad1rm) })));
         });
         zona.appendChild(h('div', { class: 'tabla-ancha' }, h('table', { class: 'tabla' },
@@ -3004,20 +2984,8 @@ button.dia-semana:hover { border-color: var(--tinta); }
         ui.boton('Ver gráfica →', 'texto', function () { ctx.navegar('progreso'); })),
       campoPesoHoy.el, guardarPesoHoy));
 
-    // ---------- barra ----------
-    var aj = ctx.estado.ajustes;
-    var barra = ui.campo({ etiqueta: 'Peso de la barra', tipo: 'numero', valor: aj.pesoBarraLb, sufijo: 'lb', ejemplo: 'desconocido',
-      ayuda: 'Se aplica a los ejercicios de barra (hip thrust, búlgaras) y a cualquier serie donde marques “Barra sola”. Mientras esté vacío, la app anota “barra sola” o “barra + lo que añadas”. Si un día la pesas, escríbelo aquí y tu historial pasará a mostrarse en peso real.' });
-    var guardarBarra = ui.boton('Guardar peso de la barra', '', function () {
-      var texto = barra.valor().trim();
-      var n = texto === '' ? null : C.leerNumero(texto);
-      if (texto !== '' && (n === null || n <= 0 || n > 300)) { barra.error('Escribe el peso en libras, o deja el campo vacío.'); return; }
-      barra.error('');
-      guardarAjustes({ pesoBarraLb: n }, n === null ? 'La barra queda como peso desconocido.' : 'Peso de la barra guardado.');
-    });
-    el.appendChild(h('section', { class: 'bloque', id: 'ajustes-barra' }, h('h2', { class: 'subtitulo espacio', text: 'Barra' }), barra.el, guardarBarra));
-
     // ---------- descanso ----------
+    var aj = ctx.estado.ajustes;
     var entre = ui.campo({ etiqueta: 'Descanso al cambiar de ejercicio', tipo: 'numero', valor: aj.descansoEjercicios, sufijo: 'segundos',
       ayuda: 'El descanso entre series se define en cada ejercicio, desde Rutina.' });
     var guardarDescanso = ui.boton('Guardar descanso', '', function () {
@@ -3128,7 +3096,7 @@ button.dia-semana:hover { border-color: var(--tinta); }
 
   var RUTAS = ['hoy', 'rutina', 'progreso', 'ajustes'];
   var NOMBRE_BD = 'mi-entrenamiento';   // base propia: no se mezcla con la de otras apps del mismo sitio
-  var AJUSTES_INICIALES = { descansoEjercicios: 180, sonido: true, vibracion: true, pantallaEncendida: true, pesoBarraLb: null };
+  var AJUSTES_INICIALES = { descansoEjercicios: 180, sonido: true, vibracion: true, pantallaEncendida: true };
   var ctx = null, desmontar = null;
 
   function rutaActual() {
@@ -3257,7 +3225,7 @@ button.dia-semana:hover { border-color: var(--tinta); }
   NT.app = { iniciar: iniciar, AJUSTES_INICIALES: AJUSTES_INICIALES, NOMBRE_BD: NOMBRE_BD };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
-NT.version = "2026-12-22 (pista-estudio)";
+NT.version = "2026-12-23 (pista-estudio-kglb)";
 if (typeof document !== 'undefined' && typeof document.getElementById === 'function') NT.app.iniciar();
 
 </script>
